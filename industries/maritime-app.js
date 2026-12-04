@@ -27,7 +27,7 @@
       '<path d="M16 64h90L93 79H29L16 64Z" fill="#eaecf0" stroke="#54595d" stroke-width="2"/><path d="M29 46h62v18H29zM34 28h19v18H34zM56 28h19v18H56zM78 28h12v18H78z" fill="#fff" stroke="#54595d" stroke-width="2"/><path d="M11 86h98" stroke="#36c" stroke-width="3"/>',
       '<path d="M18 70h84M20 44h80M28 19h15v22H28zM50 29h15v12H50zM73 12h15v29H73z" fill="#eaecf0" stroke="#54595d" stroke-width="2"/><circle cx="35" cy="58" r="5" fill="#36c"/><circle cx="60" cy="58" r="5" fill="#36c"/><circle cx="85" cy="58" r="5" fill="#36c"/><path d="M35 58h50" stroke="#36c" stroke-width="2"/>'
     ];
-    return `<svg viewBox="0 0 120 94" role="img" aria-label="${esc(record.title)} 관련 개념 도해" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="94" fill="#f8f9fa"/>${pieces[motif]}</svg>`;
+    return `<svg viewBox="0 0 120 94" fill="none" role="img" aria-label="${esc(record.title)} 관련 개념 도해" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="94" fill="#f8f9fa"/>${pieces[motif]}</svg>`;
   }
   function media(record) {
     return `${graphic(record)}<span class="media-label">${record.category === 'brands' ? '식별용 도해 · 로고 아님' : '시대별 개념 도해'}</span>`;
@@ -60,14 +60,16 @@
       onViewChange:view => {state.view=view;}
     });
   }
-  function showOverview() {
+  function showOverview(preserveView=false) {
+    if (!preserveView) state.view='timeline';
     state.record=null;
     $('#overviewPage').innerHTML=`${breadcrumb(['Maritime'])}<h1 class="page-heading">해양 산업의 역사와 디자인</h1>${tabs('overview')}<p class="lead">선박·해운·항만·해양 IT가 어떻게 발전했고, 그 변화가 시각문화와 브랜드에 어떻게 나타났는지 함께 읽습니다.</p><div class="hero-panel"><span class="hero-eyebrow">By Industry / Maritime</span><p>항해의 도구에서 글로벌 공급망과 디지털 운영까지. 역사적 변화, 디자인의 역할, 기업 사례를 하나의 아카이브에서 연결합니다.</p><div class="hero-stats"><span><strong>14</strong>역사 장</span><span><strong>8</strong>디자인 시대</span><span><strong>13</strong>브랜드 사례</span></div></div><h2 class="section-heading">산업 아카이브</h2><div class="category-grid">${['history','design','brands'].map(category => `<button type="button" class="category-card" data-nav="${category}"><b>${labels[category]}</b><small>${DATA[category].length}개 기록</small><span>${esc(descriptions[category])}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('')}</div><h2 class="section-heading">History timeline</h2><p class="section-note">연도 간격을 반영한 타임라인입니다. 드래그·가로 스크롤 또는 List 보기로 탐색하세요.</p><div id="overviewTimeline"></div><div class="notice">이 페이지는 사용자가 제공한 연구 문서를 편집한 아카이브입니다. 각 기록의 연대와 주장은 연결된 원문 자료와 함께 확인하세요.</div>`;
     showPage('overview');
     mountTimeline('#overviewTimeline',DATA.history,'해양 산업 역사');
   }
-  function showCollection(category) {
+  function showCollection(category,preserveView=false) {
     if (!DATA[category]) return;
+    if (!preserveView) state.view='timeline';
     state.category=category;state.record=null;
     $('#collectionPage').innerHTML=`${breadcrumb([`<button type="button" data-nav="overview">Maritime</button>`,`<b>${labels[category]}</b>`])}<h1 class="page-heading">${names[category]}</h1>${tabs(category)}<p class="lead">${descriptions[category]}</p><p class="section-note">${DATA[category].length}개 기록 · Timeline / List 전환 · 카드를 누르면 상세 기록을 볼 수 있습니다.</p><div id="collectionTimeline"></div><div class="notice">시각 자료는 시대별 개념 도해입니다. 실제 유물 사진이나 기업 로고가 아닙니다. 각 상세 기록에 원문 자료 링크를 제공합니다.</div>`;
     showPage('collection');
@@ -85,7 +87,7 @@
     state.category=item.category;state.record=id;
     timeline?.destroy();timeline=null;
     const group=DATA[item.category],index=group.findIndex(x=>x.id===id),prev=group[index-1],next=group[index+1];
-    $('#recordPage').innerHTML=`${breadcrumb([`<button type="button" data-nav="overview">Maritime</button>`,`<button type="button" data-nav="${item.category}">${labels[item.category]}</button>`,`<b>${esc(item.title)}</b>`])}<button type="button" class="record-back" data-back="true">← ${state.returnPage==='overview'?'개요':'목록'}으로 돌아가기</button><h1 class="page-heading">${esc(item.title)}</h1>${tabs(item.category)}<p class="record-sub">${esc(item.period)}${item.en?' · '+esc(item.en):''} · ${names[item.category]}</p><div class="record-grid"><article class="record-text"><p class="record-intro"><b>${esc(item.title)}</b> — ${esc(item.summary)}</p>${section('역사적 배경',item.history)}${section('시각문화와 디자인 특성',item.visual)}${section('사람과 경험',item.people)}${section('기술과 매체',item.technology)}${section('디자인 해석',item.analysis)}<h2>자료와 원문</h2><p class="section-note">원문이 연결한 자료입니다. 링크에서 제작 기관과 개별 사실을 확인할 수 있습니다.</p>${sourceList(item.sources)}<div class="record-nav"><button type="button" ${prev?`data-open-record="${prev.id}"`: 'disabled'}>← 이전 기록</button><button type="button" data-nav="${item.category}">${labels[item.category]} 전체 보기</button><button type="button" ${next?`data-open-record="${next.id}"`: 'disabled'}>다음 기록 →</button></div></article><aside class="record-info"><figure>${graphic(item)}</figure><figcaption>${item.category==='brands'?'브랜드 식별용 개념 도해 · 실제 로고 아님':'시대별 개념 도해 · 실제 유물 사진 아님'}</figcaption><dl><dt>분류</dt><dd>${names[item.category]}</dd><dt>시기</dt><dd>${esc(item.period)}</dd><dt>기록 번호</dt><dd>${esc(item.id.toUpperCase())}</dd>${item.tags.length?`<dt>핵심어</dt><dd>${item.tags.map(esc).join(' · ')}</dd>`:''}</dl></aside></div>`;
+    $('#recordPage').innerHTML=`${breadcrumb([`<button type="button" data-nav="overview">Maritime</button>`,`<button type="button" data-nav="${item.category}">${labels[item.category]}</button>`,`<b>${esc(item.title)}</b>`])}<button type="button" class="record-back" data-back="true">← ${state.returnPage==='overview'?'개요로':'목록으로'} 돌아가기</button><h1 class="page-heading">${esc(item.title)}</h1>${tabs(item.category)}<p class="record-sub">${esc(item.period)}${item.en?' · '+esc(item.en):''} · ${names[item.category]}</p><div class="record-grid"><article class="record-text"><p class="record-intro"><b>${esc(item.title)}</b> — ${esc(item.summary)}</p>${section('역사적 배경',item.history)}${section('시각문화와 디자인 특성',item.visual)}${section('사람과 경험',item.people)}${section('기술과 매체',item.technology)}${section('디자인 해석',item.analysis)}<h2>자료와 원문</h2><p class="section-note">원문이 연결한 자료입니다. 링크에서 제작 기관과 개별 사실을 확인할 수 있습니다.</p>${sourceList(item.sources)}<div class="record-nav"><button type="button" ${prev?`data-open-record="${prev.id}"`: 'disabled'}>← 이전 기록</button><button type="button" data-nav="${item.category}">${labels[item.category]} 전체 보기</button><button type="button" ${next?`data-open-record="${next.id}"`: 'disabled'}>다음 기록 →</button></div></article><aside class="record-info"><figure>${graphic(item)}</figure><figcaption>${item.category==='brands'?'브랜드 식별용 개념 도해 · 실제 로고 아님':'시대별 개념 도해 · 실제 유물 사진 아님'}</figcaption><dl><dt>분류</dt><dd>${names[item.category]}</dd><dt>시기</dt><dd>${esc(item.period)}</dd><dt>기록 번호</dt><dd>${esc(item.id.toUpperCase())}</dd>${item.tags.length?`<dt>핵심어</dt><dd>${item.tags.map(esc).join(' · ')}</dd>`:''}</dl></aside></div>`;
     showPage('record');
   }
   function showSources() {
@@ -102,7 +104,7 @@
   }
   function backToPrevious() {
     const page=state.returnPage,category=state.category,scroll=state.returnScroll;
-    if(page==='overview')showOverview();else if(page==='search')showSearch($('#searchInput').value);else showCollection(category);
+    if(page==='overview')showOverview(true);else if(page==='search')showSearch($('#searchInput').value);else showCollection(category,true);
     window.scrollTo({top:scroll,behavior:'auto'});
   }
   document.addEventListener('click',event => {
