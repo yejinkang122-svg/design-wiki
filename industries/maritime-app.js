@@ -1,4 +1,4 @@
-/* Maritime collection UI. All internal navigation swaps article views; no hash anchors. */
+/* Maritime collection UI. Individual articles have query-string permalinks. */
 (function () {
   'use strict';
   const DATA = window.MARITIME_DATA;
@@ -63,7 +63,7 @@
   function showOverview(preserveView=false) {
     if (!preserveView) state.view='timeline';
     state.record=null;
-    $('#overviewPage').innerHTML=`${breadcrumb(['Maritime'])}<h1 class="page-heading">해양 산업의 역사와 디자인</h1>${tabs('overview')}<p class="lead">선박·해운·항만·해양 IT가 어떻게 발전했고, 그 변화가 시각문화와 브랜드에 어떻게 나타났는지 함께 읽습니다.</p><div class="hero-panel"><span class="hero-eyebrow">By Industry / Maritime</span><p>항해의 도구에서 글로벌 공급망과 디지털 운영까지. 역사적 변화, 디자인의 역할, 기업 사례를 하나의 아카이브에서 연결합니다.</p><div class="hero-stats"><span><strong>14</strong>역사 장</span><span><strong>8</strong>디자인 시대</span><span><strong>13</strong>브랜드 사례</span></div></div><h2 class="section-heading">산업 아카이브</h2><div class="category-grid">${['history','design','brands'].map(category => `<button type="button" class="category-card" data-nav="${category}"><b>${labels[category]}</b><small>${DATA[category].length}개 기록</small><span>${esc(descriptions[category])}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('')}</div><h2 class="section-heading">History timeline</h2><p class="section-note">연도 간격을 반영한 타임라인입니다. 드래그·가로 스크롤 또는 List 보기로 탐색하세요.</p><div id="overviewTimeline"></div><div class="notice">이 페이지는 사용자가 제공한 연구 문서를 편집한 아카이브입니다. 각 기록의 연대와 주장은 연결된 원문 자료와 함께 확인하세요.</div>`;
+    $('#overviewPage').innerHTML=`${breadcrumb(['Maritime'])}<h1 class="page-heading">해양 산업의 역사와 디자인</h1>${tabs('overview')}<p class="lead">선박·해운·항만·해양 IT가 어떻게 발전했고, 그 변화가 시각문화와 브랜드에 어떻게 나타났는지 함께 읽습니다.</p><div class="hero-panel"><span class="hero-eyebrow">By Industry / Maritime</span><p>항해의 도구에서 글로벌 공급망과 디지털 운영까지. 역사적 변화, 디자인의 역할, 기업 사례를 하나의 아카이브에서 연결합니다.</p><div class="hero-stats"><span><strong>${DATA.history.length}</strong>역사 장</span><span><strong>8</strong>디자인 시대</span><span><strong>13</strong>브랜드 사례</span></div></div><h2 class="section-heading">산업 아카이브</h2><div class="category-grid">${['history','design','brands'].map(category => `<button type="button" class="category-card" data-nav="${category}"><b>${labels[category]}</b><small>${DATA[category].length}개 기록</small><span>${esc(descriptions[category])}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('')}</div><h2 class="section-heading">History timeline</h2><p class="section-note">연도 간격을 반영한 타임라인입니다. 드래그·가로 스크롤 또는 List 보기로 탐색하세요.</p><div id="overviewTimeline"></div><div class="notice">이 페이지는 사용자가 제공한 연구 문서를 편집한 아카이브입니다. 각 기록의 연대와 주장은 연결된 원문 자료와 함께 확인하세요.</div>`;
     showPage('overview');
     mountTimeline('#overviewTimeline',DATA.history,'해양 산업 역사');
   }
@@ -80,15 +80,30 @@
     return `<ul class="source-list">${links.map(link => `<li><a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.title || link.url)} ↗</a><small>${esc(new URL(link.url).hostname)}</small></li>`).join('')}</ul>`;
   }
   function section(title,text) { return text ? `<h2>${title}</h2><p>${esc(text)}</p>` : ''; }
-  function showRecord(id) {
+  const relatedMaritime = {
+    brand02:[['배처럼 팔린 비행기','liners-to-clippers.html','비슷한 디자인 문제 · 긴 여정의 기대를 어떻게 전달했나'],['Pan Am, 배처럼 팔린 비행기','aviation.html?record=pan-am','산업 간 비교 · 대양 여객선과 수상비행정']],
+    ch08:[['인상주의','../index.html?record=impressionism','동시대 산업 변화 · 그림 속 르아브르 항구와 나란히 읽기']],
+    vis05:[['아르데코','../index.html?record=art-deco','같은 양식 · 기하학적 시각 언어의 출처']],
+    ch15:[['컨테이너 혁명과 현대 물류의 탄생','?record=ch11','기술과 장소 · 표준화가 항만에 바꿔놓은 일'],['PSA International','?record=brand08','운영 비교 · 부산과 싱가포르의 항만 사례']]
+  };
+  function changeRecordUrl(id, push=false) {
+    const url=new URL(location.href);
+    if (id===url.searchParams.get('record') || (!id && !url.searchParams.has('record'))) return;
+    if (id) url.searchParams.set('record',id);else url.searchParams.delete('record');
+    history[push?'pushState':'replaceState']({},'',url);
+  }
+  function showRecord(id, updateUrl=true) {
     const item=byId.get(id);if (!item) return;
+    if(updateUrl) changeRecordUrl(id,true);
     state.returnPage=state.page==='overview'?'overview':state.page==='search'?'search':'collection';
     state.returnScroll=window.scrollY;
     state.category=item.category;state.record=id;
     timeline?.destroy();timeline=null;
     const group=DATA[item.category],index=group.findIndex(x=>x.id===id),prev=group[index-1],next=group[index+1];
-    $('#recordPage').innerHTML=`${breadcrumb([`<button type="button" data-nav="overview">Maritime</button>`,`<button type="button" data-nav="${item.category}">${labels[item.category]}</button>`,`<b>${esc(item.title)}</b>`])}<button type="button" class="record-back" data-back="true">← ${state.returnPage==='overview'?'개요로':'목록으로'} 돌아가기</button><h1 class="page-heading">${esc(item.title)}</h1>${tabs(item.category)}<p class="record-sub">${esc(item.period)}${item.en?' · '+esc(item.en):''} · ${names[item.category]}</p><div class="record-grid"><article class="record-text"><p class="record-intro"><b>${esc(item.title)}</b> — ${esc(item.summary)}</p>${section('역사적 배경',item.history)}${section('시각문화와 디자인 특성',item.visual)}${section('사람과 경험',item.people)}${section('기술과 매체',item.technology)}${section('디자인 해석',item.analysis)}<h2>자료와 원문</h2><p class="section-note">원문이 연결한 자료입니다. 링크에서 제작 기관과 개별 사실을 확인할 수 있습니다.</p>${sourceList(item.sources)}<div class="record-nav"><button type="button" ${prev?`data-open-record="${prev.id}"`: 'disabled'}>← 이전 기록</button><button type="button" data-nav="${item.category}">${labels[item.category]} 전체 보기</button><button type="button" ${next?`data-open-record="${next.id}"`: 'disabled'}>다음 기록 →</button></div></article><aside class="record-info"><figure>${graphic(item)}</figure><figcaption>${item.category==='brands'?'브랜드 식별용 개념 도해 · 실제 로고 아님':'시대별 개념 도해 · 실제 유물 사진 아님'}</figcaption><dl><dt>분류</dt><dd>${names[item.category]}</dd><dt>시기</dt><dd>${esc(item.period)}</dd><dt>기록 번호</dt><dd>${esc(item.id.toUpperCase())}</dd>${item.tags.length?`<dt>핵심어</dt><dd>${item.tags.map(esc).join(' · ')}</dd>`:''}</dl></aside></div>`;
+    $('#recordPage').innerHTML=`${breadcrumb([`<button type="button" data-nav="overview">Maritime</button>`,`<button type="button" data-nav="${item.category}">${labels[item.category]}</button>`,`<b>${esc(item.title)}</b>`])}<button type="button" class="record-back" data-back="true">← ${state.returnPage==='overview'?'개요로':'목록으로'} 돌아가기</button><h1 class="page-heading">${esc(item.title)}</h1>${tabs(item.category)}<p class="record-sub">${esc(item.period)}${item.en?' · '+esc(item.en):''} · ${names[item.category]}</p><div class="record-grid"><article class="record-text"><p class="record-intro"><b>${esc(item.title)}</b> — ${esc(item.summary)}</p>${section('역사적 배경',item.history)}${section('시각문화와 디자인 특성',item.visual)}${section('사람과 경험',item.people)}${section('기술과 매체',item.technology)} ${section('디자인 해석',item.analysis)}${section('쇼츠 소재',item.shortTopic)}<div id="maritimeStudyRecord"></div><h2>자료와 원문</h2><p class="section-note">원문이 연결한 자료입니다. 링크에서 제작 기관과 개별 사실을 확인할 수 있습니다.</p>${sourceList(item.sources)}<div class="record-nav"><button type="button" ${prev?`data-open-record="${prev.id}"`: 'disabled'}>← 이전 기록</button><button type="button" data-nav="${item.category}">${labels[item.category]} 전체 보기</button><button type="button" ${next?`data-open-record="${next.id}"`: 'disabled'}>다음 기록 →</button></div></article><aside class="record-info"><figure>${graphic(item)}</figure><figcaption>${item.category==='brands'?'브랜드 식별용 개념 도해 · 실제 로고 아님':'시대별 개념 도해 · 실제 유물 사진 아님'}</figcaption><dl><dt>분류</dt><dd>${esc(item.type || names[item.category])}</dd><dt>시기</dt><dd>${esc(item.period)}</dd><dt>기록 번호</dt><dd>${esc(item.id.toUpperCase())}</dd>${item.tags.length?`<dt>핵심어</dt><dd>${item.tags.map(esc).join(' · ')}</dd>`:''}</dl></aside></div>`;
     showPage('record');
+    const links=relatedMaritime[id] || [prev,next].filter(Boolean).map(x=>[x.title,'?record='+x.id,'같은 컬렉션 · 연대로 이어 읽기']);
+    window.ArchiveStudy?.mountRecord($('#maritimeStudyRecord'),{id:'maritime:'+id,title:item.title,url:'?record='+id,type:item.type || ('해양 · '+names[item.category]),related:links.map(([title,url,reason])=>({title,url,reason}))});
   }
   function showSources() {
     timeline?.destroy();timeline=null;
@@ -103,6 +118,7 @@
     showPage('search');
   }
   function backToPrevious() {
+    changeRecordUrl(null);
     const page=state.returnPage,category=state.category,scroll=state.returnScroll;
     if(page==='overview')showOverview(true);else if(page==='search')showSearch($('#searchInput').value);else showCollection(category,true);
     window.scrollTo({top:scroll,behavior:'auto'});
@@ -111,9 +127,16 @@
     const record=event.target.closest('[data-open-record]');if(record){showRecord(record.dataset.openRecord);return;}
     if(event.target.closest('[data-back]')){backToPrevious();return;}
     const nav=event.target.closest('[data-nav]');if(!nav)return;
-    const target=nav.dataset.nav;
+    const target=nav.dataset.nav;changeRecordUrl(null);
     if(target==='overview')showOverview();else if(target==='sources')showSources();else if(DATA[target])showCollection(target);
   });
-  $('#searchForm').addEventListener('submit',event => {event.preventDefault();const query=$('#searchInput').value.trim();if(query)showSearch(query);});
+  $('#searchForm').addEventListener('submit',event => {event.preventDefault();const query=$('#searchInput').value.trim();if(query){changeRecordUrl(null);showSearch(query);}});
   showOverview();
+  function syncLocation() {
+    const id=new URL(location.href).searchParams.get('record');
+    if(byId.has(id)) showRecord(id,false);
+    else if(state.page==='record') showOverview(true);
+  }
+  addEventListener('popstate',syncLocation);
+  syncLocation();
 })();
