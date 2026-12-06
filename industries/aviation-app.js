@@ -5,9 +5,9 @@
   const labels = {history:'History',design:'Design',brands:'Brands'};
   const names = {history:'산업의 역사',design:'디자인 사례',brands:'브랜드 사례'};
   const descriptions = {
-    history:'초기 비행부터 디지털 공항까지, 비행기·항공사·공항이 함께 변해온 흐름.',
-    design:'여객을 안내하는 표지와 여행을 기억하게 하는 그래픽, 한국의 공항 문화.',
-    brands:'인쇄물과 서비스가 항공 여행의 약속을 만드는 방식.'
+    history:'동력 비행이 시작된 때부터 오늘날까지, 비행기와 항공사, 공항이 어떻게 함께 바뀌었는지 살펴봐요.',
+    design:'공항 표지판은 방향을 알려주고, 포스터는 아직 떠나지 않은 여행을 상상하게 해요. 한국 공항의 디자인도 살펴봐요.',
+    brands:'항공사가 포스터와 서비스로 여행객에게 어떤 경험을 약속했는지 비교해요.'
   };
   const sections = ['overview','collection','record','sources','search'];
   const all = Object.keys(labels).flatMap(category => data[category].map(item => ({...item,category})));
@@ -94,7 +94,7 @@
       show('collection',focus);timelineFor('collectionTimeline',category);return;
     }
     const unavailable=id || category ? '<p class="notice">이 주소의 기록을 찾지 못했어요. 아래 목록에서 찾아보세요.</p>' : '';
-    $('overviewPage').innerHTML=shell('항공 산업의 역사와 디자인','overview')+unavailable+`<p class="lead">비행기에서 공항까지, 사람들이 하늘을 오가는 방식과 그 경험을 설계해 온 역사를 살펴봅니다.</p><div class="hero-panel"><span class="hero-eyebrow">By Industry / Aviation</span><p>누가 비행할 수 있었고, 그들은 무엇을 기대했을까요? 항공기뿐 아니라 우편, 서비스, 안내 표지, 광고도 함께 읽습니다.</p></div><div class="category-grid">${Object.keys(labels).map(key=>`<a class="category-card" href="${collectionUrl(key)}" data-route><b>${labels[key]}</b><small>${data[key].length}개 기록</small><span>${descriptions[key]}</span></a>`).join('')}</div>${caseLink()}<h2 class="section-heading">History timeline</h2><p class="section-note">가로 타임라인 또는 세로 목록으로 살펴보세요.</p><div id="overviewTimeline"></div>`;
+    $('overviewPage').innerHTML=shell('항공 산업의 역사와 디자인','overview')+unavailable+`<p class="lead">사람들은 언제부터 비행기를 타고 먼 곳에 다녔을까요? 비행기와 항공사, 공항 안내가 함께 바뀐 과정을 살펴봐요.</p><div class="hero-panel"><span class="hero-eyebrow">By Industry / Aviation</span><p>처음부터 누구나 비행기에 탈 수 있었던 건 아니에요. 비행기가 나른 우편, 공항에서 본 표지, 승객에게 건넨 안내문에도 여행의 역사가 남아 있어요.</p></div><div class="category-grid">${Object.keys(labels).map(key=>`<a class="category-card" href="${collectionUrl(key)}" data-route><b>${labels[key]}</b><small>${data[key].length}개 기록</small><span>${descriptions[key]}</span></a>`).join('')}</div>${caseLink()}<h2 class="section-heading">History timeline</h2><p class="section-note">좌우로 밀어 시대를 옮겨 보세요. 위에서 아래로 읽고 싶으면 목록 보기를 고르세요.</p><div id="overviewTimeline"></div>`;
     show('overview',focus);timelineFor('overviewTimeline','history');
   }
   document.addEventListener('click',event=>{

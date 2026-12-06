@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f1d">
 <title>시간 항해 | Design Style Archive</title>
-<meta name="description" content="바다 위의 시대를 드래그하며 인류의 목표와 세계의 주요 이슈, 디자인, 항해, 항만이 어떻게 연결되는지 탐색하는 3D 학습 공간.">
+<meta name="description" content="바다를 가로질러 시대를 바꿔 보세요. 한 시대의 세계·디자인·항해·항만 기록을 나란히 읽을 수 있어요.">
 <link rel="stylesheet" href="assets/voyage.css">
 </head>
 <body>
@@ -25,20 +25,20 @@
       <div class="intro" id="intro">
         <p class="overline"><span class="signal"></span> 시간 항해 아카이브</p>
         <h1 id="page-title">바다를 건너<br><em>시대로.</em></h1>
-        <p>한 시대의 세계와 디자인, 배와 항만을<br>같은 수평선 위에서 읽어보세요.</p>
+        <p>한 시대의 세계와 디자인, 배와 항만을<br>같은 시점에서 비교해 보세요.</p>
       </div>
       <div class="controls-overlay">
-        <p id="drag-help"><span aria-hidden="true">↔</span> 좌우로 끌어 시대 이동 <span class="control-divider">·</span> 표식을 눌러 입항</p>
+        <p id="drag-help"><span aria-hidden="true">↔</span> 좌우로 끌어 시대 바꾸기 <span class="control-divider">·</span> 표식을 눌러 기록 열기</p>
         <div class="controls-status"><span id="view-mode">3D 항해</span><span class="control-divider">·</span><span id="position-number">01 / 08</span></div>
       </div>
       <div class="focus-card" aria-label="가장 가까운 시대">
         <p id="near-date" class="overline"></p>
         <h2 id="near-title"></h2>
-        <button type="button" id="enter-era" class="dock">이 시대로 입항 <span aria-hidden="true">↘</span></button>
+        <button type="button" id="enter-era" class="dock">이 시대 기록 보기 <span aria-hidden="true">↘</span></button>
       </div>
     </div>
     <div id="route" class="route" tabindex="-1">
-      <div class="route-heading"><span class="overline">항로 지도</span><p>시대 간 간격은 시간에 비례하지 않아요.</p></div>
+      <div class="route-heading"><span class="overline">항로 지도</span><p>표식 사이의 거리가 실제 시간 간격을 뜻하지는 않아요.</p></div>
       <div class="route-inner">
         <button type="button" id="previous" class="route-arrow" aria-label="이전 시대로 이동">←</button>
         <div class="route-list" id="route-list" aria-label="시대 8개"></div>
@@ -57,7 +57,7 @@
     </div>
     <div id="lens-tabs" role="tablist" aria-label="읽는 관점" class="lens-tabs"></div>
     <div id="lens-panel" role="tabpanel" tabindex="0" class="lens-panel"></div>
-    <p class="editor-note">시대 공간은 당시 조형에서 착안한 현대적 연출이며 역사적 장면의 복원이 아니에요. 지역별 사건은 대표 사례이고 서로 다른 사회의 목표를 하나로 묶지 않아요.</p>
+    <p class="editor-note">화면의 모양은 그 시대의 디자인에서 따 왔어요. 실제 풍경을 재현한 것은 아니에요. 지역마다 처한 상황과 목표가 달랐다는 점도 함께 살펴보세요.</p>
   </section>
   <noscript><p class="no-script">3D 항해에 JavaScript가 필요해요. <a href="index.html">기존 위키에서 읽기</a></p></noscript>
   <p id="announcer" class="sr-only" role="status" aria-live="polite"></p>
