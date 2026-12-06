@@ -11,6 +11,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--surface);color:var(--text);font:1rem/1.7 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:.2em}a:focus-visible{outline:2px solid var(--link);outline-offset:3px}header{border-bottom:1px solid var(--line)}header nav,main,footer{max-width:68rem;margin:auto;padding-inline:clamp(1rem,4vw,2rem)}header nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding-block:.75rem}header nav a:first-child{font:small-caps 1.35rem Georgia,serif;color:var(--heading)}main{padding-block:clamp(1.5rem,4vw,3rem) 3rem}h1,h2,h3{font-family:Georgia,"Noto Serif KR",serif;font-weight:500;color:var(--heading);line-height:1.25}.eyebrow,figcaption,.sub{font-size:.875rem;color:var(--subtle)}.eyebrow{margin:0;text-transform:uppercase;letter-spacing:.08em}h1{font-size:clamp(2rem,5vw,3.35rem);margin:.3em 0 .2em}.intro{max-width:53rem;font-size:1.1rem;margin-bottom:1.6rem}.cards,.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,3vw,1.75rem)}figure{margin:0;border:1px solid var(--line);padding:1rem;min-width:0}.print{display:grid;place-items:center;background:var(--canvas);min-height:12rem;aspect-ratio:5/4;padding:.7rem}.print img[hidden]{display:none}.print img{width:100%;height:100%;max-height:23rem;object-fit:contain}.print:focus-visible{outline-offset:0}figcaption{margin-top:.7rem}figcaption strong{display:block;font-size:1rem;color:var(--heading)}section h2{border-bottom:1px solid var(--line);padding-bottom:.35rem;margin-top:2.3rem}.question{border-bottom:1px solid var(--line);padding:.8rem 0}.question h3{margin:.15em 0 .35em;font-size:1.28rem}.question p{margin:0}.question b{display:block}.takeaway{padding:1rem 1.2rem;border:1px solid var(--line);background:var(--canvas)}footer{padding-block:1rem;border-top:1px solid var(--line);font-size:.875rem;color:var(--subtle)}.study-area{margin:1.5rem 0}
 @media(max-width:42rem){.cards,.columns{grid-template-columns:1fr}.print{aspect-ratio:5/4}.print img{max-height:20rem}}
 </style>
+<link rel="stylesheet" href="../assets/archive-media.css">
 </head>
 <body>
 <header><nav aria-label="아카이브 탐색"><a href="../index.html">Design Style Archive</a><a href="maritime.html">해양</a><a href="aviation.html">항공</a></nav></header>
@@ -19,14 +20,8 @@
 <h1>배처럼 팔린 비행기</h1>
 <p class="intro">멀고 낯선 여행을 어떻게 믿고 선택하게 할까? 큐나드의 선박 안내책자와 팬암의 항공 포스터를 나란히 놓고, 두 브랜드가 각자의 여행을 어떤 그림과 서비스로 설명했는지 읽습니다.</p>
 <div class="cards">
-<figure>
-<a class="print" href="https://collections.museumsvictoria.com.au/items/1550397"><span hidden>소장처에서 책자 표지 보기</span><img src="https://collections.museumsvictoria.com.au/items/1550397/media/399855/medium" alt="큐나드의 루시타니아와 모리타니아 선박 안내책자 표지"></a>
-<figcaption><strong>Cunard · 《Lusitania, Mauretania》</strong>1911년 선박 안내책자. Museums Victoria, HT 24309. <a href="https://collections.museumsvictoria.com.au/items/1550397">소장 기록과 Public Domain Mark</a></figcaption>
-</figure>
-<figure>
-<a class="print" href="https://lccn.loc.gov/95503069"><span hidden>소장처에서 포스터 보기</span><img src="https://tile.loc.gov/storage-services/service/pnp/ds/13900/13935v.jpg" alt="열대 항구의 물 위에 떠 있는 흰색 팬암 클리퍼와 하와이라는 제목이 보이는 포스터"></a>
-<figcaption><strong>Pan Am · 《Hawaii by flying clipper》</strong>약 1938년 여행 포스터. Library of Congress, Prints &amp; Photographs Division, 95503069. <a href="https://www.loc.gov/resource/cph.3g03307/">소장 기록과 공개에 알려진 제한 없음 표기</a></figcaption>
-</figure>
+<div id="cunardPrint"></div>
+<div id="panAmPrint"></div>
 </div>
 <section aria-labelledby="compare-title">
 <h2 id="compare-title">두 인쇄물을 읽는 세 가지 질문</h2>
@@ -44,15 +39,16 @@
 <footer>Design Style Archive · 해양과 항공을 나란히 읽기</footer>
 <script src="../assets/archive-study.js"></script>
 <script>
-document.querySelectorAll('.print img').forEach(img=>{
-  const fallback=()=>{img.hidden=true;img.previousElementSibling.hidden=false;};
-  if(img.complete && !img.naturalWidth)fallback();
-  else img.addEventListener('error',fallback,{once:true});
-});
 window.ArchiveStudy?.mountRecord(document.getElementById('comparisonStudy'),{
   id:'liners-to-clippers',title:'배처럼 팔린 비행기',url:location.pathname,type:'해양 × 항공 비교',
   related:[{title:'Cunard',url:'maritime.html?record=brand02',reason:'사진과 인쇄물 밖에서 큐나드가 브랜드 정체성을 어떻게 유지했는지 읽어요.'},{title:'Pan Am의 클리퍼 포스터',url:'aviation.html?record=pan-am',reason:'수상비행정 광고의 시각적 요소와 실제 여정을 이어서 살펴봐요.'}]
 });
+</script>
+<script src="../assets/archive-image-data.js"></script>
+<script src="../assets/archive-media.js"></script>
+<script>
+document.getElementById('cunardPrint').innerHTML=ArchiveMedia.figure(ArchiveMedia.entry('cunard-booklet'));
+document.getElementById('panAmPrint').innerHTML=ArchiveMedia.figure(ArchiveMedia.entry('pan-am'));
 </script>
 </body>
 </html>

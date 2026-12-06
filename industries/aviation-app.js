@@ -41,16 +41,11 @@
   function shell(heading,active) {
     return `<div class="breadcrumb"><a href="../index.html">아카이브</a><span>›</span><a href="aviation.html" data-route>Aviation</a></div><h1 class="page-heading">${esc(heading)}</h1><nav class="page-tabs" aria-label="항공 산업 분야">${nav(active)}</nav>`;
   }
-  function graphic(item) {
-    const path = item.category==='history' ? 'M14 62h92M31 61l16-7 28-25 7 2-14 22 23 2 8-6 4 2-6 9-35 3-20-2z' :
-      item.category==='brands' ? 'M19 27h82v48H19zM25 66l25-24 15 11 15-13 15 16' : 'M20 26h80v48H20zM35 50h49m-16-12 14 12-14 12';
-    return `<svg viewBox="0 0 120 94" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="120" height="94" fill="#f8f9fa"/><path d="${path}" stroke="#36c" stroke-width="2.3" fill="none" stroke-linejoin="round"/></svg>`;
-  }
   function timelineFor(target,category) {
     if(!window.ArchiveTimeline)return;
     timeline=window.ArchiveTimeline.mount($(target),{
       items:data[category].map(item=>({...item,category,meta:[item.en,item.period].join(' · ')})),
-      label:names[category],view,renderMedia:item=>graphic(item)+'<span class="media-label">개념 도해</span>',
+      label:names[category],view,renderMedia:item=>ArchiveMedia.thumb(ArchiveMedia.entry(item.id)),
       onOpen:item=>go(recordUrl(item.id)),onViewChange:mode=>{view=mode;}
     });
   }
@@ -68,8 +63,8 @@
       const pair=next??prev;
       if(pair)related.push({title:pair.title,url:recordUrl(pair.id),reason:'이 항공 컬렉션에서 이어서 읽을 기록이에요.'});
     }
-    const article=record.asset;
-    $('recordPage').innerHTML=shell(record.title,record.category)+`<div class="record-back"><a data-route href="${collectionUrl(record.category)}">${names[record.category]} 목록으로</a></div><p class="record-sub">${esc(record.period)} · ${esc(record.en)} · ${names[record.category]}</p><div class="record-grid"><article class="record-text"><p class="record-intro">${esc(record.summary)}</p>${article?`<figure class="record-asset"><a href="${esc(article.url)}"><img src="${esc(article.image)}" alt="${esc(article.alt)}" loading="lazy"></a><figcaption>${esc(article.caption)}</figcaption></figure>`:''}${chapter('역사적 배경',record.history)}${chapter('사람과 경험',record.people)}${chapter('시각문화와 디자인',record.visual)}${chapter('기술과 매체',record.technology)}${chapter('디자인 해석',record.analysis)}<h2>자료와 원문</h2>${sources(record.sources)}<div id="studyRecord" data-study-record></div><nav class="record-nav" aria-label="이어지는 항공 기록">${prev?`<a data-route href="${recordUrl(prev.id)}">이전: ${esc(prev.title)}</a>`:''}${next?`<a data-route href="${recordUrl(next.id)}">다음: ${esc(next.title)}</a>`:''}</nav></article><aside class="record-info"><figure>${graphic(record)}</figure><figcaption>항공 개념 도해 · 실제 유물이나 로고 아님</figcaption><dl><dt>분류</dt><dd>${names[record.category]}</dd><dt>시기</dt><dd>${esc(record.period)}</dd><dt>핵심어</dt><dd>${record.tags.map(esc).join(' · ')}</dd></dl></aside></div>`;
+
+    $('recordPage').innerHTML=shell(record.title,record.category)+`<div class="record-back"><a data-route href="${collectionUrl(record.category)}">${names[record.category]} 목록으로</a></div><p class="record-sub">${esc(record.period)} · ${esc(record.en)} · ${names[record.category]}</p><div class="record-grid"><article class="record-text"><p class="record-intro">${esc(record.summary)}</p>${ArchiveMedia.figure(ArchiveMedia.entry(record.id))}${chapter('역사적 배경',record.history)}${chapter('사람과 경험',record.people)}${chapter('시각문화와 디자인',record.visual)}${chapter('기술과 매체',record.technology)}${chapter('디자인 해석',record.analysis)}<h2>자료와 원문</h2>${sources(record.sources)}<div id="studyRecord" data-study-record></div><nav class="record-nav" aria-label="이어지는 항공 기록">${prev?`<a data-route href="${recordUrl(prev.id)}">이전: ${esc(prev.title)}</a>`:''}${next?`<a data-route href="${recordUrl(next.id)}">다음: ${esc(next.title)}</a>`:''}</nav></article><aside class="record-info"><dl><dt>분류</dt><dd>${names[record.category]}</dd><dt>시기</dt><dd>${esc(record.period)}</dd><dt>핵심어</dt><dd>${record.tags.map(esc).join(' · ')}</dd></dl></aside></div>`;
     const meta={id:record.id,title:record.title,url:location.pathname+recordUrl(record.id),type:'항공 · '+names[record.category],related};
     if(window.ArchiveStudy?.mountRecord)window.ArchiveStudy.mountRecord($('studyRecord'),meta);
     else $('studyRecord').innerHTML='<h2>관련 기록</h2><ul>'+related.map(item=>`<li><a href="${esc(item.url)}">${esc(item.title)}</a>: ${esc(item.reason)}</li>`).join('')+'</ul>';

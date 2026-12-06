@@ -16,22 +16,7 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const allRecords = [...DATA.history,...DATA.design,...DATA.brands];
   const byId = new Map(allRecords.map(item => [item.id,item]));
-  function graphic(record) {
-    const category = record.category;
-    const number = Number(record.id.replace(/\D/g,''));
-    const motif = category === 'brands' ? 3 : category === 'design' ? [0,1,2,4,1,3,4,2][(number-1)%8] : number <= 2 ? 0 : number <= 6 ? 1 : number <= 10 ? 2 : number <= 12 ? 3 : 4;
-    const pieces = [
-      '<path d="M14 68h92l-14 12H27L14 68Z" fill="#eaecf0" stroke="#54595d" stroke-width="2"/><path d="M39 68V47l27-16 18 16v21M66 31V14" stroke="#54595d" stroke-width="2"/><path d="M13 85c6-4 12-4 18 0s12 4 18 0 12-4 18 0 12 4 18 0 12-4 18 0" stroke="#36c" stroke-width="2"/>',
-      '<circle cx="60" cy="46" r="27" stroke="#a2a9b1" stroke-width="2"/><path d="M60 8v76M22 46h76M46 32l30 30M75 30L45 64" stroke="#c8ccd1" stroke-width="2"/><path d="m60 22 7 24-7 24-7-24 7-24Z" fill="#36c" fill-opacity=".25" stroke="#36c" stroke-width="2"/>',
-      '<path d="M12 67h96l-13 13H29L12 67Z" fill="#eaecf0" stroke="#54595d" stroke-width="2"/><path d="M30 67V49h61v18M43 49V36h34v13M52 36V18h8v18M68 36V25h8v11" stroke="#54595d" stroke-width="2"/><path d="M16 86h88" stroke="#36c" stroke-width="3"/>',
-      '<path d="M16 64h90L93 79H29L16 64Z" fill="#eaecf0" stroke="#54595d" stroke-width="2"/><path d="M29 46h62v18H29zM34 28h19v18H34zM56 28h19v18H56zM78 28h12v18H78z" fill="#fff" stroke="#54595d" stroke-width="2"/><path d="M11 86h98" stroke="#36c" stroke-width="3"/>',
-      '<path d="M18 70h84M20 44h80M28 19h15v22H28zM50 29h15v12H50zM73 12h15v29H73z" fill="#eaecf0" stroke="#54595d" stroke-width="2"/><circle cx="35" cy="58" r="5" fill="#36c"/><circle cx="60" cy="58" r="5" fill="#36c"/><circle cx="85" cy="58" r="5" fill="#36c"/><path d="M35 58h50" stroke="#36c" stroke-width="2"/>'
-    ];
-    return `<svg viewBox="0 0 120 94" fill="none" role="img" aria-label="${esc(record.title)} 관련 개념 도해" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="94" fill="#f8f9fa"/>${pieces[motif]}</svg>`;
-  }
-  function media(record) {
-    return `${graphic(record)}<span class="media-label">${record.category === 'brands' ? '식별용 도해 · 로고 아님' : '시대별 개념 도해'}</span>`;
-  }
+  function media(record) { return ArchiveMedia.thumb(ArchiveMedia.entry(record.id)); }
   function breadcrumb(parts) {
     return `<div class="breadcrumb"><button type="button" data-nav="overview">By Industry</button>${parts.map(part => `<span>›</span>${part}`).join('')}</div>`;
   }
@@ -71,7 +56,7 @@
     if (!DATA[category]) return;
     if (!preserveView) state.view='timeline';
     state.category=category;state.record=null;
-    $('#collectionPage').innerHTML=`${breadcrumb([`<button type="button" data-nav="overview">Maritime</button>`,`<b>${labels[category]}</b>`])}<h1 class="page-heading">${names[category]}</h1>${tabs(category)}<p class="lead">${descriptions[category]}</p><p class="section-note">${DATA[category].length}개 기록 · Timeline / List 전환 · 카드를 누르면 상세 기록을 볼 수 있습니다.</p><div id="collectionTimeline"></div><div class="notice">시각 자료는 시대별 개념 도해입니다. 실제 유물 사진이나 기업 로고가 아닙니다. 각 상세 기록에 원문 자료 링크를 제공합니다.</div>`;
+    $('#collectionPage').innerHTML=`${breadcrumb([`<button type="button" data-nav="overview">Maritime</button>`,`<b>${labels[category]}</b>`])}<h1 class="page-heading">${names[category]}</h1>${tabs(category)}<p class="lead">${descriptions[category]}</p><p class="section-note">${DATA[category].length}개 기록 · Timeline / List 전환 · 카드를 누르면 상세 기록을 볼 수 있습니다.</p><div id="collectionTimeline"></div><div class="notice">유물·사진·로고가 어떤 시기의 자료인지 상세 기록에 표시합니다. 재사용 조건이 불명확한 자료는 원본으로 연결합니다.</div>`;
     showPage('collection');
     mountTimeline('#collectionTimeline',DATA[category],names[category]);
   }
@@ -100,7 +85,7 @@
     state.category=item.category;state.record=id;
     timeline?.destroy();timeline=null;
     const group=DATA[item.category],index=group.findIndex(x=>x.id===id),prev=group[index-1],next=group[index+1];
-    $('#recordPage').innerHTML=`${breadcrumb([`<button type="button" data-nav="overview">Maritime</button>`,`<button type="button" data-nav="${item.category}">${labels[item.category]}</button>`,`<b>${esc(item.title)}</b>`])}<button type="button" class="record-back" data-back="true">← ${state.returnPage==='overview'?'개요로':'목록으로'} 돌아가기</button><h1 class="page-heading">${esc(item.title)}</h1>${tabs(item.category)}<p class="record-sub">${esc(item.period)}${item.en?' · '+esc(item.en):''} · ${names[item.category]}</p><div class="record-grid"><article class="record-text"><p class="record-intro"><b>${esc(item.title)}</b> — ${esc(item.summary)}</p>${section('역사적 배경',item.history)}${section('시각문화와 디자인 특성',item.visual)}${section('사람과 경험',item.people)}${section('기술과 매체',item.technology)} ${section('디자인 해석',item.analysis)}${section('쇼츠 소재',item.shortTopic)}<div id="maritimeStudyRecord"></div><h2>자료와 원문</h2><p class="section-note">원문이 연결한 자료입니다. 링크에서 제작 기관과 개별 사실을 확인할 수 있습니다.</p>${sourceList(item.sources)}<div class="record-nav"><button type="button" ${prev?`data-open-record="${prev.id}"`: 'disabled'}>← 이전 기록</button><button type="button" data-nav="${item.category}">${labels[item.category]} 전체 보기</button><button type="button" ${next?`data-open-record="${next.id}"`: 'disabled'}>다음 기록 →</button></div></article><aside class="record-info"><figure>${graphic(item)}</figure><figcaption>${item.category==='brands'?'브랜드 식별용 개념 도해 · 실제 로고 아님':'시대별 개념 도해 · 실제 유물 사진 아님'}</figcaption><dl><dt>분류</dt><dd>${esc(item.type || names[item.category])}</dd><dt>시기</dt><dd>${esc(item.period)}</dd><dt>기록 번호</dt><dd>${esc(item.id.toUpperCase())}</dd>${item.tags.length?`<dt>핵심어</dt><dd>${item.tags.map(esc).join(' · ')}</dd>`:''}</dl></aside></div>`;
+    $('#recordPage').innerHTML=`${breadcrumb([`<button type="button" data-nav="overview">Maritime</button>`,`<button type="button" data-nav="${item.category}">${labels[item.category]}</button>`,`<b>${esc(item.title)}</b>`])}<button type="button" class="record-back" data-back="true">← ${state.returnPage==='overview'?'개요로':'목록으로'} 돌아가기</button><h1 class="page-heading">${esc(item.title)}</h1>${tabs(item.category)}<p class="record-sub">${esc(item.period)}${item.en?' · '+esc(item.en):''} · ${names[item.category]}</p><div class="record-grid"><article class="record-text"><p class="record-intro"><b>${esc(item.title)}</b> — ${esc(item.summary)}</p>${ArchiveMedia.figure(ArchiveMedia.entry(item.id))}${section('역사적 배경',item.history)}${section('시각문화와 디자인 특성',item.visual)}${section('사람과 경험',item.people)}${section('기술과 매체',item.technology)} ${section('디자인 해석',item.analysis)}${section('쇼츠 소재',item.shortTopic)}<div id="maritimeStudyRecord"></div><h2>자료와 원문</h2><p class="section-note">원문이 연결한 자료입니다. 링크에서 제작 기관과 개별 사실을 확인할 수 있습니다.</p>${sourceList(item.sources)}<div class="record-nav"><button type="button" ${prev?`data-open-record="${prev.id}"`: 'disabled'}>← 이전 기록</button><button type="button" data-nav="${item.category}">${labels[item.category]} 전체 보기</button><button type="button" ${next?`data-open-record="${next.id}"`: 'disabled'}>다음 기록 →</button></div></article><aside class="record-info"><dl><dt>분류</dt><dd>${esc(item.type || names[item.category])}</dd><dt>시기</dt><dd>${esc(item.period)}</dd><dt>기록 번호</dt><dd>${esc(item.id.toUpperCase())}</dd>${item.tags.length?`<dt>핵심어</dt><dd>${item.tags.map(esc).join(' · ')}</dd>`:''}</dl></aside></div>`;
     showPage('record');
     const links=relatedMaritime[id] || [prev,next].filter(Boolean).map(x=>[x.title,'?record='+x.id,'같은 컬렉션 · 연대로 이어 읽기']);
     window.ArchiveStudy?.mountRecord($('#maritimeStudyRecord'),{id:'maritime:'+id,title:item.title,url:'?record='+id,type:item.type || ('해양 · '+names[item.category]),related:links.map(([title,url,reason])=>({title,url,reason}))});
