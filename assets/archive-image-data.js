@@ -898,5 +898,14 @@ window.ARCHIVE_IMAGES = {
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "kind": "object",
     "image": "media/brazil-modern.webp"
+  },
+  "duotone-printing": {
+    "caption": "1908년 미국 대선 풍자 엽서. 검정과 붉은색을 사용한 역사적 2도 인쇄 사례",
+    "source": "https://commons.wikimedia.org/wiki/File:PostcardWichllYerHaveUSPresidentialCandidatesTaftBryan1908.jpg",
+    "creator": "작가 미상 · M. T. Sheanan 발행",
+    "license": "미국 퍼블릭 도메인",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:PostcardWichllYerHaveUSPresidentialCandidatesTaftBryan1908.jpg#Licensing",
+    "kind": "object",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/PostcardWichllYerHaveUSPresidentialCandidatesTaftBryan1908.jpg/330px-PostcardWichllYerHaveUSPresidentialCandidatesTaftBryan1908.jpg"
   }
 };

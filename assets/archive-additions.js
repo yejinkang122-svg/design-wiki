@@ -493,5 +493,39 @@ window.ARCHIVE_ADDITIONS = [
       "#e1eee9"
     ],
     "look": "‘뒤로 가기’가 어디에 놓이고, 색과 밑줄이 어떤 동작을 예상하게 하는지 보세요."
+  },
+  {
+    "id": "duotone-printing",
+    "title": "2도 인쇄와 듀오톤",
+    "en": "Two-color printing & duotone",
+    "start": 1905,
+    "end": 2026,
+    "period": "20세기 초–현재",
+    "era": "산업·근대",
+    "region": ["유럽", "아메리카"],
+    "countries": ["영국", "미국"],
+    "traits": ["검정과 별색", "두 잉크", "망점 분판", "명암의 깊이"],
+    "forms": ["인쇄", "편집 디자인", "사진", "그래픽"],
+    "summary": "흑백 지면에 별색 한 가지를 더하는 2도 인쇄는 적은 색으로 정보에 리듬을 줍니다. 사진의 명암까지 두 잉크로 나누어 겹쳐 찍으면 듀오톤이 됩니다.",
+    "detail": "인쇄의 ‘도’는 사용하는 잉크와 판의 수를 가리켜요. 검정(K) 1도에 별색 1도를 더하거나 CMYK 중 한 색에 별색 1도를 더하면 2도예요. 흑백으로 본문을 찍고 제목·구분선·도판에 색을 제한해 쓰는 방식은 4도 컬러 인쇄보다 적은 판으로 지면을 구성할 수 있어요. 한 사진을 두 망점판으로 분판해 겹쳐 찍는 듀오톤은 1도 사진보다 명암과 색조를 풍부하게 하지만, 1도보다 판과 인쇄 공정이 추가됩니다.",
+    "look": "두 번째 색이 제목과 장식에만 쓰였나요, 아니면 사진의 밝은 곳과 어두운 곳에도 서로 다른 농도로 겹쳐 있나요? 확대해 망점 두 겹을 살펴보세요.",
+    "example": "앨빈 랭던 코번의 〈The Spider's Web〉 교정 인쇄(약 1905, 검정+연녹색), 1908년 미국 대선 풍자 엽서(검정+붉은색)",
+    "source": "https://printedpicture.artgallery.yale.edu/the-book/photography-in-ink-relief-and-intaglio-printing",
+    "sources": [
+      {"title": "예일대 미술관 · 초기 듀오톤과 1905년 사례", "url": "https://printedpicture.artgallery.yale.edu/the-book/photography-in-ink-relief-and-intaglio-printing"},
+      {"title": "예일대 미술관 · 오프셋 듀오톤과 인쇄 지면", "url": "https://printedpicture.artgallery.yale.edu/the-book/photography-in-ink-planographic-printing"},
+      {"title": "게티 보존연구소 · 망점과 두 잉크의 중첩", "url": "https://www.getty.edu/conservation/publications_resources/pdf_publications/pdf/atlas_halftone.pdf#page=14"},
+      {"title": "Adobe · 듀오톤의 별색 분판과 인쇄", "url": "https://helpx.adobe.com/photoshop/desktop/adjust-color/color-effects-techniques/duotones-in-photoshop.html"}
+    ],
+    "sections": [
+      {"title": "왜 두 번째 색을 더했을까?", "body": "텍스트가 많은 책자나 안내물은 검정 1도로 읽기 쉽게 찍을 수 있어요. 여기에 별색 한 가지를 보태면 제목, 구획, 표나 삽화에 강조를 줄 수 있습니다. 2도는 잉크 두 가지로 만든 인쇄 지면 전체를 뜻해요. 1도보다 추가 비용이 들고, 실제 비용은 부수·용지·인쇄 방식에 따라 달라집니다."},
+      {"title": "한 사진을 두 판으로: 듀오톤", "body": "사진을 각각 밝은 영역과 어두운 영역에 맞춘 두 망점판으로 나눠 찍어요. 검정과 회색, 검정과 별색, 또는 서로 다른 두 색을 겹칠 수 있습니다. 연한 잉크가 중간톤을 메우고 진한 잉크가 깊은 그림자를 잡아, 단색 사진보다 넓고 부드러운 명암을 냅니다. 제목에만 별색을 얹은 2도 지면은 엄밀히 말해 사진 듀오톤이 아니에요."},
+      {"title": "20세기 초의 사진 인쇄", "body": "예일대 미술관은 듀오톤이 20세기 초에 나타나 1930년대에 널리 쓰였다고 설명합니다. 약 1905년 코번의 〈The Spider's Web〉 교정쇄는 검정과 연녹색의 두 망점 인쇄를 보여 줘요. 정교한 사진 재현이 중요했던 미술 서적에서는 단색 망점보다 비싸더라도 듀오톤을 택했고, 당시의 포토그라비어보다는 저렴한 선택지였어요."},
+      {"title": "오프셋 인쇄에서 디지털 화면까지", "body": "오프셋 인쇄는 두 잉크층을 정확히 맞춰 겹치기 쉽게 하면서 책과 잡지의 사진 재현에 듀오톤을 이어 갔어요. 오늘날에는 사진 편집 소프트웨어에서 두 잉크의 색과 농도 곡선을 설계할 수 있어요. 화면에서 두 색으로 보이게 만든 이미지는 실제 출력 파일이 두 별색판으로 분판되었는지에 따라 인쇄 듀오톤과 구별해야 합니다."}
+    ],
+    "type": "디자인과 매체",
+    "wiki": "Duotone",
+    "motif": "geometry",
+    "palette": ["#202122", "#b43c51", "#f8f9fa"]
   }
 ];
