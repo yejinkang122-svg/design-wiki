@@ -67,50 +67,5 @@
     }
     container.append(list);
   }
-  function mountHome(container) {
-    if (!container) return;
-    container.replaceChildren();
-    const list = Object.values(shelf).filter(x=>x && x.url && x.title).sort((a,b)=>b.seen-a.seen);
-    const sections = [[ '최근 본 기록', list ], [ statusLabels.reading, list.filter(x=>x.status==='reading') ], [ statusLabels.review,list.filter(x=>x.status==='review') ]];
-    for (const [heading, records] of sections) {
-      const column=node('section','','study-shelf-column');column.append(node('h3',heading));
-      const ul=node('ul','','study-links');
-      for (const item of records.slice(0,5)) {
-        const link=anchor(item.title,item.url);
-        if (!link) continue;
-        const li=node('li');li.append(link,node('small',item.type));ul.append(li);
-      }
-      column.append(ul.children.length?ul:node('p','아직 기록이 없어요.'));
-      container.append(column);
-    }
-  }
-  function mountSearch(form, target, getRecords) {
-    if (!form || !target) return;
-    const input = form.querySelector('input');
-    const render = () => {
-      const query = input.value.trim();
-      target.hidden = !query;
-      target.replaceChildren();
-      if (!query) return;
-      const terms = query.toLocaleLowerCase().split(/\s+/u);
-      const score = item => {
-        const title = item.title.toLocaleLowerCase();
-        const corpus = [title, item.en, item.type, item.summary, item.keywords].join(' ').toLocaleLowerCase();
-        return terms.every(t=>corpus.includes(t)) ? 1 + terms.filter(t=>title.includes(t)).length : 0;
-      };
-      const matches = getRecords().map(r=>[r,score(r)]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]);
-      target.append(node('h3',`검색 결과 ${matches.length}개`));
-      if (!matches.length) { target.append(node('p','일치하는 기록이 없어요. 검색어를 바꿔 보세요.'));return; }
-      const list=node('ul','','study-links');
-      for (const [item] of matches.slice(0,25)) {
-        const link=anchor(item.title,item.url); if (!link) continue;
-        const li=node('li');li.append(link,node('small',item.type));list.append(li);
-      }
-      target.append(list);
-      if (matches.length>25) target.append(node('p','관련도 순 상위 25개예요. 검색어를 추가하면 범위를 좁힐 수 있어요.'));
-    };
-    form.addEventListener('submit', e=>{e.preventDefault();render();});
-    input.addEventListener('input',render);
-  }
-  window.ArchiveStudy = { mark, mountRecord, mountHome, mountSearch };
+  window.ArchiveStudy = { mark, mountRecord };
 })();

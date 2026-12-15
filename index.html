@@ -26,6 +26,7 @@ AI 편집자를 위한 시작 지침 / READ FIRST
 - 토큰: 바탕 #f8f9fa, 표면 #fff, 본문 #202122, 제목 #101418, 링크 #36c, 보조 글자 #54595d, 경계 #a2a9b1/#c8ccd1, 연한 패널 #eaecf0.
 - 장식보다 읽기 쉬운 정보 위계. 카드보다 목록 행, 1px 경계, 페이지형 상세 보기. 세리프 워드마크·제목과 시스템 산세리프 본문. 외부 폰트·프레임워크 없이 작동한다.
 - 기본 로드 화면은 타임라인·국가별·산업별 탐색이 있는 랜딩이다. 국가 선택은 해당 필터의 탐색 화면을 열고, 타임라인 항목은 기록 상세 화면을 연다. 전체 탐색 버튼은 필터를 초기화하고 전체 목록을 연다. 산업별 상세는 industries/{id}.html로 분리하고 역사·디자인 특성·브랜드·출처를 연결한다. 새 산업을 추가하면 산업별로 보기 카드와 링크도 추가한다.
+- 랜딩에는 시대별·국가별·산업별 탐색만 둔다. 검색은 전체 탐색 화면과 각 산업 상세 화면에 유지하고, 기록별 학습 상태는 상세 화면에서 제공한다.
 - 반응형, 충분한 대비, 명확한 focus, label/aria, 키보드 조작을 유지한다.
 -->
 <style>
@@ -61,20 +62,11 @@ AI 편집자를 위한 시작 지침 / READ FIRST
 <link rel="stylesheet" href="assets/archive-study.css">
 <style>.industry-card+.industry-card{margin-top:10px}</style>
 <link rel="stylesheet" href="assets/archive-media.css">
-<style>.voyage-entry{max-width:1320px;margin:auto;padding:16px clamp(18px,4vw,45px) 0;display:flex;justify-content:flex-end}.voyage-entry a{display:inline-flex;align-items:center;gap:.7rem;min-height:44px;padding:.42rem .9rem;border:1px solid #0b2639;border-radius:6px;background:#0b2639;color:#fff;font-size:.9rem;font-weight:700}.voyage-entry a:hover{background:#183e54;text-decoration:none}.voyage-entry span{color:#e6bd8e}.voyage-entry+.portal-heading{padding-top:15px}</style>
 </head>
 <body>
 
 <section class="portal" id="landing" aria-labelledby="landingTitle">
-  <nav aria-label="특별 탐색" class="voyage-entry"><a href="voyage.html">3D 시간 항해 <span aria-hidden="true">↗</span></a></nav>
   <header class="portal-heading"><h1 id="landingTitle">Design Style Archive</h1><p>고대부터 오늘까지, 사람들이 만들고 읽고 이동해 온 방식을 살펴봐요.</p></header>
-  <section class="study-home" aria-labelledby="studyHomeTitle">
-    <h2 id="studyHomeTitle">기록 검색 · 이어 읽기</h2>
-    <p>미술·디자인·해양·항공을 한 번에 검색할 수 있어요. 읽은 곳과 저장한 기록은 지금 쓰는 브라우저에만 남아요.</p>
-    <form id="archiveGlobalSearch" role="search"><label class="sr-only" for="archiveQuery">전체 아카이브 검색</label><input id="archiveQuery" type="search" placeholder="예: 인상주의, 부산항, Pan Am" autocomplete="off"><button type="submit">검색</button></form>
-    <div id="archiveSearchResults" class="study-search-results" aria-live="polite" hidden></div>
-    <div id="archiveShelf" class="study-shelf"></div>
-  </section>
   <section class="portal-timeline" aria-labelledby="timelineTitle"><h2 class="portal-section-title" id="timelineTitle">시대별로 보기</h2><div id="portalTimelineRoot"></div></section>
   <section class="portal-country" aria-labelledby="countriesTitle"><h2 class="portal-section-title" id="countriesTitle">국가별로 보기</h2><p class="country-subtitle">나라를 고르면 관련 미술·디자인 기록을 볼 수 있어요.</p><div class="country-stage"><div class="globe-wrap" id="earthMedia"></div><div class="country-orbit" id="countryOrbit"></div></div><form class="country-search" id="landingCountryForm" role="search"><label class="sr-only" for="landingCountryInput">국가명으로 스타일 찾기</label><input id="landingCountryInput" list="countryChoices" placeholder="국가명으로 스타일 찾기" autocomplete="off"><datalist id="countryChoices"></datalist><button type="submit" aria-label="국가 검색"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2"/></svg></button></form><p class="country-hint" id="countryHint" aria-live="polite">지금의 국가 이름으로 찾아요. 과거의 문화권이나 국경은 오늘날과 다를 수 있어요.</p><p id="earthCredit" class="country-subtitle"></p><div class="portal-main-action"><button type="button" id="enterArchive">미술·디자인 기록 모두 보기 →</button></div></section>
   <section class="portal-industry" aria-labelledby="industryTitle"><h2 class="portal-section-title" id="industryTitle">산업별로 보기</h2><p class="industry-subtitle">배와 비행기의 기술이 달라지면서, 항구와 공항에서의 경험은 어떻게 변했을까요?</p><a class="industry-card" href="industries/maritime.html" aria-label="해양 산업의 역사와 디자인 아카이브 보기"><span class="industry-visual" id="maritimeCover"></span><span class="industry-copy"><strong>Maritime · 해양 산업</strong><span>초기 항해부터 현대 항만까지, 배와 해운의 역사와 디자인을 살펴봐요.</span><small>역사 15장 · 디자인 8시대 · 브랜드 13개 사례</small></span><span class="industry-arrow" aria-hidden="true">→</span></a>
@@ -92,8 +84,6 @@ AI 편집자를 위한 시작 지침 / READ FIRST
 <script src="assets/archive-timeline.js"></script>
 <script src="assets/archive-study.js"></script>
 <script src="assets/archive-additions.js"></script>
-<script src="industries/maritime-data.js"></script>
-<script src="industries/aviation-data.js"></script>
 <script>
 const DATA = [
 {id:"mesopotamia",title:"메소포타미아 시각문화",en:"Mesopotamian visual culture",start:-3500,end:-539,period:"기원전 약 3500–539년",era:"고대",region:["서아시아"],countries:["이라크","시리아"],traits:["쐐기문자","부조","벽돌","도시"],forms:["건축","공예","문자"],summary:"흙벽돌로 도시를 짓고, 인장과 부조로 거래와 권력을 보여 줬어요.",detail:"신전이 있는 지구라트와 궁전에는 흙벽돌을 썼어요. 원통 인장을 진흙에 굴리면 그림이 길게 찍혔어요. 인장과 쐐기문자는 행정과 교역에 쓰였고, 궁전 부조는 권력과 신화를 전했어요.",look:"인장을 한 번 굴렸을 때 어떤 장면이 이어지는지 보세요.",example:"우르의 지구라트, 아시리아 궁전 부조",source:"https://www.metmuseum.org/essays/uruk-the-first-city",wiki:"Art_of_Mesopotamia",motif:"steps",palette:["#b68b58","#3d3024","#e2c898"]},
@@ -3534,7 +3524,7 @@ function renderCountryPortal(){const counts=new Map();for(const d of DATA)for(co
 let portalTimeline=null;
 function renderPortalTimeline(){portalTimeline?.destroy();portalTimeline=ArchiveTimeline.mount($('#portalTimelineRoot'),{items:sorted.map(d=>({...d,date:formatStartYear(d.start),meta:[d.en,d.period,d.region[0]].join(' · '),mediaAttribute:`data-timeline-media="${escapeHtml(d.id)}"`,listMediaAttribute:`data-list-media="${escapeHtml(d.id)}"`})),label:'디자인 스타일 역사 타임라인',view:state.portalView,renderMedia:mediaMarkup,onOpen:d=>openTimelineRecord(d.id),onViewChange:view=>{state.portalView=view}})}
 function setPortalView(view){state.portalView=view;portalTimeline?.setView(view)}
-function showLanding(){clearRecordUrl();ArchiveStudy.mountHome($('#archiveShelf'));state.screen='landing';state.page='index';$('#explorer').hidden=true;$('#landing').hidden=false;window.scrollTo({top:0,behavior:'auto'});$('#enterArchive').focus()}
+function showLanding(){clearRecordUrl();state.screen='landing';state.page='index';$('#explorer').hidden=true;$('#landing').hidden=false;window.scrollTo({top:0,behavior:'auto'});$('#enterArchive').focus()}
 function showIndex(){clearRecordUrl();state.page='index';$('#detailPage').hidden=true;$('#indexPage').hidden=false;$('#searchForm').hidden=false;renderToc();window.scrollTo({top:state.scrollY||0,behavior:'auto'})}
 function renderGallery(d){const items=(GALLERY_DATA[d.id]||[]).slice(0,10);if(!items.length)return "";const card=(g,i)=>`<a class="gallery-card" href="${escapeHtml(g.page)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(d.title)} 관련 이미지 ${i+1}, 원본 파일과 라이선스 보기"><span class="gallery-image"><img src="${escapeHtml(g.thumb)}" alt="${escapeHtml(d.title)} 관련 이미지: ${escapeHtml(g.title)}" loading="lazy"></span><span class="gallery-caption"><strong>${i+1}. ${escapeHtml(g.title)}</strong><small>${escapeHtml(g.artist||'제작자 정보는 원본 참고')} · ${escapeHtml(g.license||'라이선스 정보는 원본 참고')}</small></span></a>`;return `<section class="detail-gallery" id="record-gallery"><h2>이미지 아카이브 <small>${items.length}개</small></h2><p>스타일을 보여 주는 위키미디어 커먼즈 자료입니다. 각 이미지를 누르면 원본 파일과 저작권 정보를 확인할 수 있습니다.</p><div class="gallery-grid">${items.slice(0,3).map(card).join('')}</div>${items.length>3?`<details style="margin-top:12px"><summary>이미지 더 보기 (${items.length-3}개)</summary><div class="gallery-grid">${items.slice(3).map((g,i)=>card(g,i+3)).join('')}</div></details>`:''}</section>`}
 function bindGalleryFallback(){document.querySelectorAll("#record-gallery img").forEach(img=>{const show=()=>{if(img.dataset.failed)return;img.dataset.failed="true";img.hidden=true;const label=document.createElement("span");label.className="gallery-fallback";label.textContent="이미지를 불러올 수 없습니다 · 원본 파일 보기";img.parentElement.append(label)};img.addEventListener("error",show,{once:true});if(img.complete&&!img.naturalWidth)show()})}
@@ -3567,19 +3557,8 @@ function openDetail(id,updateUrl=true){const d=DATA.find(x=>x.id===id);if(!d)ret
  ArchiveStudy.mountRecord($('#art-study-record'),{id:'style:'+id,title:d.title,url:'?record='+id,type:d.type,related});
  $('#detailBack').addEventListener('click',showIndex);renderToc();window.scrollTo({top:0,behavior:'auto'});$('#detailTitle').focus({preventScroll:true})}
 function setView(view){state.view=view;for(const [v,id] of [['timeline','timelineBtn'],['image','imageBtn']]){const on=view===v;$('#'+id).classList.toggle('active',on);$('#'+id).setAttribute('aria-pressed',on)}renderIndex()}
-function globalRecords(){
- const index=DATA.map(d=>({...d,url:'?record='+d.id,keywords:[...d.region,...d.countries,...d.traits,...d.forms,d.detail,d.example].join(' ')}));
- for(const [key, data, type] of [['maritime',window.MARITIME_DATA,'해양'],['aviation',window.AVIATION_DATA,'항공']]){
-   for(const group of ['history','design','brands']) for(const item of (data?.[group]||[]))
-     index.push({...item,type,url:'industries/'+key+'.html?record='+encodeURIComponent(item.id),keywords:[item.history,item.visual,item.people,item.technology,item.analysis,...(item.tags||[])].join(' ')});
- }
- index.push({title:'배처럼 팔린 비행기',type:'해양 × 항공',en:'Cunard and Pan Am',summary:'대양 여객선과 수상비행정 비교',url:'industries/liners-to-clippers.html'});
- return index;
-}
 function init(){
  for(const type of unique('type'))$('#recordType').insertAdjacentHTML('beforeend',`<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`);
- ArchiveStudy.mountHome($('#archiveShelf'));
- ArchiveStudy.mountSearch($('#archiveGlobalSearch'),$('#archiveSearchResults'),globalRecords);
  addEventListener('popstate',syncRecordLocation);
  for(const e of ERAS.slice(1))$('#era').insertAdjacentHTML('beforeend',`<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`);for(const [field,id] of [['region','region'],['countries','country'],['traits','trait'],['forms','form']])for(const value of unique(field))$('#'+id).insertAdjacentHTML('beforeend',`<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`);$('#recordTotal').textContent=DATA.length;renderCountryPortal();renderPortalTimeline();$('#enterArchive').addEventListener('click',()=>{resetFilters();showExplorer()});$('#landingCountryForm').addEventListener('submit',e=>{e.preventDefault();const term=$('#landingCountryInput').value.trim();if(!term){$('#countryHint').textContent='국가명을 입력하거나 주변의 국가를 선택하세요.';return}const country=unique('countries').find(c=>c.toLocaleLowerCase()===term.toLocaleLowerCase());if(country&&country!=='글로벌'){openCountry(country)}else{resetFilters();state.query=term;$('#search').value=term;showExplorer();renderIndex()}});$('#homeBtn').addEventListener('click',showLanding);$('#homeLink').addEventListener('click',e=>{e.preventDefault();showLanding()});$('#searchForm').addEventListener('submit',e=>{e.preventDefault();state.query=$('#search').value;renderIndex();$('#indexTitle').scrollIntoView({behavior:'smooth'})});$('#search').addEventListener('input',e=>{state.query=e.target.value;renderIndex()});for(const id of ['era','region','country','trait','form','recordType'])$('#'+id).addEventListener('change',e=>{state[id]=e.target.value;renderIndex()});$('#timelineBtn').addEventListener('click',()=>setView('timeline'));$('#imageBtn').addEventListener('click',()=>setView('image'));renderIndex();syncRecordLocation();
  const earth=ArchiveMedia.entry('earth');
