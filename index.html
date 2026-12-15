@@ -25,7 +25,8 @@ AI 편집자를 위한 시작 지침 / READ FIRST
 - 참고: Wikipedia 포털의 중앙 지구본·주변 선택지·넓은 여백, 문서 화면의 목차·본문·정보 상자·파란 링크. 랜딩은 시대별로 보기, 국가별로 보기, 산업별로 보기 순서로 둔다. Wikipedia의 공식 Wikimedia Codex 색상 토큰을 따른다.
 - 토큰: 바탕 #f8f9fa, 표면 #fff, 본문 #202122, 제목 #101418, 링크 #36c, 보조 글자 #54595d, 경계 #a2a9b1/#c8ccd1, 연한 패널 #eaecf0.
 - 장식보다 읽기 쉬운 정보 위계. 카드보다 목록 행, 1px 경계, 페이지형 상세 보기. 세리프 워드마크·제목과 시스템 산세리프 본문. 외부 폰트·프레임워크 없이 작동한다.
-- 기본 로드 화면은 타임라인·국가별·산업별 탐색이 있는 랜딩이다. 국가 선택은 해당 필터의 탐색 화면을 열고, 타임라인 항목은 기록 상세 화면을 연다. 전체 탐색 버튼은 필터를 초기화하고 전체 목록을 연다. 산업별 상세는 industries/{id}.html로 분리하고 역사·디자인 특성·브랜드·출처를 연결한다. 새 산업을 추가하면 산업별로 보기 카드와 링크도 추가한다.
+- 기본 로드 화면의 L1은 미술·디자인 기록과 산업의 역사와 디자인이다. 시대별·국가별은 미술·디자인 기록을 찾는 L2 탐색 방식이며 산업별은 해양·항공 L2와 비교 읽기를 포함한다. 새 산업을 추가하면 산업별로 보기 카드와 링크도 추가한다.
+- URL 규칙: 홈은 index.html, 미술·디자인 탐색은 ?section=styles와 view/필터 쿼리, 스타일 상세는 ?record=id, 산업 진입은 industries/{id}.html, 산업 컬렉션은 ?collection=history|design|brands|sources, 산업 검색은 ?q=검색어, 산업 상세는 ?record=id. 기존 ?record 링크는 계속 동작해야 한다.
 - 랜딩에는 시대별·국가별·산업별 탐색만 둔다. 검색은 전체 탐색 화면과 각 산업 상세 화면에 유지하고, 기록별 학습 상태는 상세 화면에서 제공한다.
 - 반응형, 충분한 대비, 명확한 focus, label/aria, 키보드 조작을 유지한다.
 -->
@@ -62,22 +63,38 @@ AI 편집자를 위한 시작 지침 / READ FIRST
 <link rel="stylesheet" href="assets/archive-study.css">
 <style>.industry-card+.industry-card{margin-top:10px}</style>
 <link rel="stylesheet" href="assets/archive-media.css">
+<style>
+.portal-domain-heading{text-align:center;padding:24px 18px 8px;border-top:1px solid var(--line)}
+.portal-domain-heading h2{font:400 clamp(25px,3vw,32px)/1.25 Georgia,"Noto Serif KR",serif;margin:0;color:var(--heading)}
+.portal-domain-heading p{font-size:13px;color:var(--subtle);margin:5px 0 0}
+.portal-domain .portal-timeline{border-top:0}
+.portal-comparison{max-width:880px;margin:24px auto 0;text-align:left;border-top:1px solid var(--line);padding-top:18px}
+.portal-comparison h3{font:400 21px/1.3 Georgia,"Noto Serif KR",serif;margin:0 0 10px}
+.portal-comparison .industry-card{min-height:105px}
+.archive-crumb{font-size:12px;color:var(--subtle);margin:0 0 12px}
+.archive-crumb span{margin:0 6px;color:var(--border)}
+#explorerTimelineRoot .portal-view-toggle{display:none}
+#explorerTimelineRoot .timeline-toolbar{justify-content:flex-end}
+#explorerTimelineRoot[hidden]{display:none!important}
+</style>
 </head>
 <body>
 
 <section class="portal" id="landing" aria-labelledby="landingTitle">
-  <header class="portal-heading"><h1 id="landingTitle">Design Style Archive</h1><p>고대부터 오늘까지, 사람들이 만들고 읽고 이동해 온 방식을 살펴봐요.</p></header>
-  <section class="portal-timeline" aria-labelledby="timelineTitle"><h2 class="portal-section-title" id="timelineTitle">시대별로 보기</h2><div id="portalTimelineRoot"></div></section>
-  <section class="portal-country" aria-labelledby="countriesTitle"><h2 class="portal-section-title" id="countriesTitle">국가별로 보기</h2><p class="country-subtitle">나라를 고르면 관련 미술·디자인 기록을 볼 수 있어요.</p><div class="country-stage"><div class="globe-wrap" id="earthMedia"></div><div class="country-orbit" id="countryOrbit"></div></div><form class="country-search" id="landingCountryForm" role="search"><label class="sr-only" for="landingCountryInput">국가명으로 스타일 찾기</label><input id="landingCountryInput" list="countryChoices" placeholder="국가명으로 스타일 찾기" autocomplete="off"><datalist id="countryChoices"></datalist><button type="submit" aria-label="국가 검색"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2"/></svg></button></form><p class="country-hint" id="countryHint" aria-live="polite">지금의 국가 이름으로 찾아요. 과거의 문화권이나 국경은 오늘날과 다를 수 있어요.</p><p id="earthCredit" class="country-subtitle"></p><div class="portal-main-action"><button type="button" id="enterArchive">미술·디자인 기록 모두 보기 →</button></div></section>
-  <section class="portal-industry" aria-labelledby="industryTitle"><h2 class="portal-section-title" id="industryTitle">산업별로 보기</h2><p class="industry-subtitle">배와 비행기의 기술이 달라지면서, 항구와 공항에서의 경험은 어떻게 변했을까요?</p><a class="industry-card" href="industries/maritime.html" aria-label="해양 산업의 역사와 디자인 아카이브 보기"><span class="industry-visual" id="maritimeCover"></span><span class="industry-copy"><strong>Maritime · 해양 산업</strong><span>초기 항해부터 현대 항만까지, 배와 해운의 역사와 디자인을 살펴봐요.</span><small>역사 15장 · 디자인 8시대 · 브랜드 13개 사례</small></span><span class="industry-arrow" aria-hidden="true">→</span></a>
+  <header class="portal-heading"><h1 id="landingTitle" tabindex="-1">Design Style Archive</h1><p>고대부터 오늘까지, 사람들이 만들고 읽고 이동해 온 방식을 살펴봐요.</p></header>
+  <section class="portal-domain" aria-labelledby="stylesDomainTitle"><div class="portal-domain-heading"><h2 id="stylesDomainTitle">미술·디자인 기록</h2><p>시대와 국가에서 같은 54개 기록을 탐색해요.</p></div>
+  <section class="portal-timeline" aria-labelledby="timelineTitle"><h3 class="portal-section-title" id="timelineTitle">시대별로 보기</h3><div id="portalTimelineRoot"></div></section>
+  <section class="portal-country" aria-labelledby="countriesTitle"><h3 class="portal-section-title" id="countriesTitle">국가별로 보기</h3><p class="country-subtitle">나라를 고르면 관련 미술·디자인 기록을 볼 수 있어요.</p><div class="country-stage"><div class="globe-wrap" id="earthMedia"></div><div class="country-orbit" id="countryOrbit"></div></div><form class="country-search" id="landingCountryForm" role="search"><label class="sr-only" for="landingCountryInput">국가명으로 스타일 찾기</label><input id="landingCountryInput" list="countryChoices" placeholder="국가명으로 스타일 찾기" autocomplete="off"><datalist id="countryChoices"></datalist><button type="submit" aria-label="국가 검색"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2"/></svg></button></form><p class="country-hint" id="countryHint" aria-live="polite">지금의 국가 이름으로 찾아요. 과거의 문화권이나 국경은 오늘날과 다를 수 있어요.</p><p id="earthCredit" class="country-subtitle"></p><div class="portal-main-action"><button type="button" id="enterArchive">미술·디자인 기록 모두 보기 →</button></div></section>
+  </section>
+  <section class="portal-industry" aria-labelledby="industryTitle"><h2 class="portal-section-title" id="industryTitle">산업의 역사와 디자인</h2><p class="industry-subtitle">산업별로 보기 · 배와 비행기의 기술이 달라지면서 항구와 공항에서의 경험은 어떻게 변했을까요?</p><a class="industry-card" href="industries/maritime.html" aria-label="해양 산업의 역사와 디자인 아카이브 보기"><span class="industry-visual" id="maritimeCover"></span><span class="industry-copy"><strong>Maritime · 해양 산업</strong><span>초기 항해부터 현대 항만까지, 배와 해운의 역사와 디자인을 살펴봐요.</span><small>역사 15장 · 디자인 8시대 · 브랜드 13개 사례</small></span><span class="industry-arrow" aria-hidden="true">→</span></a>
     <a class="industry-card" href="industries/aviation.html"><span class="industry-visual" id="aviationCover"></span><span class="industry-copy"><strong>Aviation · 항공 산업</strong><span>초기 비행에서 오늘날 공항까지, 항공사와 여행 경험이 어떻게 바뀌었는지 살펴봐요.</span><small>역사 5장 · 디자인·브랜드 3개 사례</small></span></a>
-    <a class="industry-card" href="industries/liners-to-clippers.html"><span class="industry-copy"><strong>비교 읽기 · 배처럼 팔린 비행기</strong><span>큐나드 책자(1911)와 팬암 포스터(1938년경)를 나란히 비교해요.</span><small>Maritime × Aviation</small></span></a>
+    <div class="portal-comparison"><h3>비교 읽기</h3><a class="industry-card" href="industries/liners-to-clippers.html"><span class="industry-copy"><strong>배처럼 팔린 비행기</strong><span>큐나드 책자(1911)와 팬암 포스터(1938년경)를 나란히 비교해요.</span><small>Maritime × Aviation</small></span></a></div>
   </section>
   <footer class="portal-foot">디자인 스타일 아카이브 <span>·</span> 이미지의 제작자와 이용 조건은 각 기록에서 확인할 수 있어요.</footer>
 </section>
 <section class="explorer" id="explorer" aria-label="디자인 스타일 전체 탐색" hidden>
-<header class="site-header"><div class="site-header-inner"><button type="button" class="site-brand" id="homeBtn" aria-label="첫 화면으로 돌아가기"><span>Design Style Archive</span><small>디자인 스타일 아카이브</small></button><form class="header-search" id="searchForm" role="search"><label class="sr-only" for="search">명칭, 국가, 특징 검색</label><input id="search" type="search" placeholder="스타일·국가·특징 검색" autocomplete="off"><button type="submit">검색</button></form><div class="header-meta"><a href="#" id="homeLink">첫 화면</a><a href="industries/maritime.html">해양</a><a href="industries/aviation.html">항공</a></div></div></header>
-<div class="explorer-shell"><nav class="toc" id="toc" aria-label="시대 목차"></nav><main class="article-main"><section id="indexPage" aria-labelledby="indexTitle"><h1 class="page-heading" id="indexTitle">디자인 스타일 아카이브</h1><div class="page-tabs"><button type="button" class="active" id="timelineBtn" aria-pressed="true">읽기 · 타임라인</button><button type="button" id="imageBtn" aria-pressed="false">이미지 보기</button><span class="result-count" id="count" aria-live="polite"></span></div><p class="lead">시대와 지역을 골라 미술사조, 시각 전통, 디자인·매체의 변화를 비교해 보세요. 기간은 대략적인 범위예요. 같은 시기에 여러 흐름이 공존하기도 했어요.</p><div class="filter-panel"><h2>목록 필터</h2><div class="filters"><label class="sr-only" for="recordType">기록 유형</label><select id="recordType"><option value="">모든 기록 유형</option></select><label class="sr-only" for="era">시대 필터</label><select id="era"><option value="전체">모든 시대</option></select><label class="sr-only" for="region">지역 필터</label><select id="region"><option value="">모든 지역</option></select><label class="sr-only" for="country">국가 필터</label><select id="country"><option value="">모든 국가</option></select><label class="sr-only" for="trait">특징 필터</label><select id="trait"><option value="">모든 특징</option></select><label class="sr-only" for="form">분야 필터</label><select id="form"><option value="">모든 분야</option></select></div><p class="filter-hint">이름을 알고 있다면 위 검색창에 입력하세요. 국가나 재료, 색과 같은 특징으로도 좁혀 볼 수 있어요.</p></div><div id="results"></div><div class="index-footer"><h2>이미지와 저작권</h2><p>실제 작품과 유물, 사진에는 원본과 이용 조건을 함께 표시해요. 조건을 확인하기 어려운 자료는 소장처 링크로만 안내해요.</p><h2>다른 기기에서 같은 기록 열기</h2><p>기록 주소를 복사하면 다른 기기에서도 그 기록을 바로 열 수 있어요. 읽기 상태는 기기 사이에 동기화되지 않아요.</p></div></section><section id="detailPage" hidden aria-labelledby="detailTitle"></section></main><aside class="aside-panel" id="asidePanel"><div class="stat"><strong id="recordTotal">54</strong><span>개의 미술·디자인 기록</span></div><h2>아카이브 안내</h2><p>시대 흐름을 보려면 타임라인, 작품끼리 비교하려면 이미지 보기를 선택하세요.</p><h2>자료 원칙</h2><p>지역마다 다른 배경을 구분하고, 작품과 참고 자료는 확인할 수 있는 원본으로 연결해요.</p></aside></div>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="site-brand" id="homeBtn" aria-label="첫 화면으로 돌아가기"><span>Design Style Archive</span><small>디자인 스타일 아카이브</small></button><form class="header-search" id="searchForm" role="search"><label class="sr-only" for="search">명칭, 국가, 특징 검색</label><input id="search" type="search" placeholder="스타일·국가·특징 검색" autocomplete="off"><button type="submit">검색</button></form><div class="header-meta"><a href="index.html" id="homeLink">첫 화면</a><a href="industries/maritime.html">해양</a><a href="industries/aviation.html">항공</a></div></div></header>
+<div class="explorer-shell"><nav class="toc" id="toc" aria-label="시대 목차"></nav><main class="article-main"><section id="indexPage" aria-labelledby="indexTitle"><nav class="archive-crumb" aria-label="현재 위치"><a href="index.html" data-go-home>홈</a><span>›</span><strong>미술·디자인 기록</strong></nav><h1 class="page-heading" id="indexTitle">미술·디자인 기록</h1><div class="page-tabs"><button type="button" class="active" id="timelineBtn" aria-pressed="true">타임라인</button><button type="button" id="listBtn" aria-pressed="false">목록</button><button type="button" id="imageBtn" aria-pressed="false">이미지</button><span class="result-count" id="count" aria-live="polite"></span></div><p class="lead">시대와 지역을 골라 미술사조, 시각 전통, 디자인·매체의 변화를 비교해 보세요. 기간은 대략적인 범위예요. 같은 시기에 여러 흐름이 공존하기도 했어요.</p><div class="filter-panel"><h2>목록 필터</h2><div class="filters"><label class="sr-only" for="recordType">기록 유형</label><select id="recordType"><option value="">모든 기록 유형</option></select><label class="sr-only" for="era">시대 필터</label><select id="era"><option value="전체">모든 시대</option></select><label class="sr-only" for="region">지역 필터</label><select id="region"><option value="">모든 지역</option></select><label class="sr-only" for="country">국가 필터</label><select id="country"><option value="">모든 국가</option></select><label class="sr-only" for="trait">특징 필터</label><select id="trait"><option value="">모든 특징</option></select><label class="sr-only" for="form">분야 필터</label><select id="form"><option value="">모든 분야</option></select></div><p class="filter-hint">이름을 알고 있다면 위 검색창에 입력하세요. 국가나 재료, 색과 같은 특징으로도 좁혀 볼 수 있어요.</p></div><div id="explorerTimelineRoot"></div><div id="results"></div><div class="index-footer"><h2>이미지와 저작권</h2><p>실제 작품과 유물, 사진에는 원본과 이용 조건을 함께 표시해요. 조건을 확인하기 어려운 자료는 소장처 링크로만 안내해요.</p><h2>다른 기기에서 같은 기록 열기</h2><p>기록 주소를 복사하면 다른 기기에서도 그 기록을 바로 열 수 있어요. 읽기 상태는 기기 사이에 동기화되지 않아요.</p></div></section><section id="detailPage" hidden aria-labelledby="detailTitle"></section></main><aside class="aside-panel" id="asidePanel"><div class="stat"><strong id="recordTotal">54</strong><span>개의 미술·디자인 기록</span></div><h2>아카이브 안내</h2><p>시대 흐름은 타임라인에서, 기록의 요약은 목록에서, 자료 이미지는 이미지 보기에서 살펴보세요.</p><h2>자료 원칙</h2><p>지역마다 다른 배경을 구분하고, 작품과 참고 자료는 확인할 수 있는 원본으로 연결해요.</p></aside></div>
 </section>
 <script src="assets/archive-image-data.js"></script>
 <script src="assets/archive-media.js"></script>
@@ -3513,19 +3530,80 @@ function artImage(d){
 function matches(d){if(state.recordType&&d.type!==state.recordType)return false;if(state.era!=="전체"&&d.era!==state.era)return false;if(state.region&&!d.region.includes(state.region))return false;if(state.country&&!d.countries.includes(state.country))return false;if(state.trait&&!d.traits.includes(state.trait))return false;if(state.form&&!d.forms.includes(state.form))return false;const q=state.query.trim().toLocaleLowerCase();if(!q)return true;return [d.title,d.en,d.period,d.era,d.summary,d.detail,d.example,...d.region,...d.countries,...d.traits,...d.forms].join(" ").toLocaleLowerCase().includes(q)}
 function mediaMarkup(d){return ArchiveMedia.thumb(artImage(d));}
 function row(d){return `<button type="button" class="index-row" data-id="${d.id}" data-open="${d.id}" aria-label="${escapeHtml(d.title)} ${escapeHtml(d.period)} 상세 기록 보기"><span class="row-image" data-media="${d.id}">${mediaMarkup(d)}</span><span class="row-body"><span class="row-title">${escapeHtml(d.title)}</span><span class="row-meta">${escapeHtml(d.type)} · ${escapeHtml(d.en)} · ${escapeHtml(d.period)} · ${escapeHtml(d.countries.join('·'))}</span><span class="row-summary">${escapeHtml(d.summary)}</span><span class="row-tags">특징: ${escapeHtml(d.traits.slice(0,3).join(' · '))}</span></span></button>`}
-function renderIndex(){const list=sorted.filter(matches);$('#count').textContent=`${list.length} / ${DATA.length}개 기록`;let html='';for(const era of (state.era==='전체'?ERAS.slice(1):[state.era])){const items=list.filter(d=>d.era===era);if(!items.length)continue;html+=`<section class="index-group" id="group-${ERAS.indexOf(era)}" aria-label="${era}"><h2>${era}<small>${items.length}개 기록</small></h2><div class="index-items">${items.map(row).join('')}</div></section>`}$('#results').innerHTML=html||'<div class="empty"><strong>일치하는 기록이 없습니다.</strong>검색어나 필터를 바꿔 보세요.</div>';$('#results').classList.toggle('image-view',state.view==='image');document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDetail(b.dataset.open)));renderToc()}
-function renderToc(){const current=state.page==='detail';$('#toc').innerHTML=current?`<h2>목차</h2><button type="button" id="tocIndex">전체 목록으로</button><a href="#record-overview">개요</a><a href="#record-features">특징</a><a href="#record-examples">대표 사례</a><a href="#record-sources">출처</a><a href="#record-gallery">이미지 아카이브</a>`:`<h2>목차</h2><a href="#indexTitle" class="${state.era==='전체'?'active':''}">처음 위치</a>${ERAS.slice(1).map((e,i)=>`<button type="button" data-toc-era="${escapeHtml(e)}" class="${state.era===e?'active':''}">${escapeHtml(e)}</button>`).join('')}`;$('#toc').querySelector('#tocIndex')?.addEventListener('click',showIndex);$('#toc').querySelectorAll('[data-toc-era]').forEach(b=>b.addEventListener('click',()=>{state.era=b.dataset.tocEra;$('#era').value=state.era;renderIndex();const group=$('#group-'+ERAS.indexOf(state.era));(group||$('#indexTitle')).scrollIntoView({behavior:'smooth'})}))}
-function resetFilters(){state.era='전체';state.region='';state.country='';state.trait='';state.form='';state.recordType='';state.query='';$('#search').value='';for(const id of ['era','region','country','trait','form','recordType'])$('#'+id).value=id==='era'?'전체':'';setView('timeline')}
-function showExplorer(){state.screen='explorer';state.scrollY=0;$('#landing').hidden=true;$('#explorer').hidden=false;showIndex();window.scrollTo({top:0,behavior:'auto'})}
-function openCountry(country){resetFilters();state.country=country;$('#country').value=country;showExplorer();renderIndex()}
+let explorerTimeline=null;
+function renderIndex(){
+ const list=sorted.filter(matches);
+ $('#count').textContent=`${list.length} / ${DATA.length}개 기록`;
+ const useTimeline=state.view==='timeline'&&list.length>0;
+ $('#explorerTimelineRoot').hidden=!useTimeline;
+ $('#results').hidden=useTimeline;
+ explorerTimeline?.destroy();explorerTimeline=null;
+ if(useTimeline){
+   explorerTimeline=ArchiveTimeline.mount($('#explorerTimelineRoot'),{
+     items:list.map(d=>({...d,date:formatStartYear(d.start),meta:[d.en,d.period,d.region[0]].join(' · ')})),
+     label:'미술·디자인 기록 타임라인',view:'timeline',renderMedia:mediaMarkup,
+     onOpen:d=>openDetail(d.id)
+   });
+ }else{
+   let html='';
+   for(const era of (state.era==='전체'?ERAS.slice(1):[state.era])){
+     const items=list.filter(d=>d.era===era);if(!items.length)continue;
+     html+=`<section class="index-group" id="group-${ERAS.indexOf(era)}" aria-label="${era}"><h2>${era}<small>${items.length}개 기록</small></h2><div class="index-items">${items.map(row).join('')}</div></section>`;
+   }
+   $('#results').innerHTML=html||'<div class="empty"><strong>일치하는 기록이 없습니다.</strong>검색어나 필터를 바꿔 보세요.</div>';
+   $('#results').classList.toggle('image-view',state.view==='image');
+   document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDetail(b.dataset.open)));
+ }
+ renderToc();
+}
+function renderToc(){const current=state.page==='detail';$('#toc').innerHTML=current?`<h2>목차</h2><button type="button" id="tocIndex">전체 목록으로</button><a href="#record-overview">개요</a><a href="#record-features">특징</a><a href="#record-examples">대표 사례</a><a href="#record-sources">출처</a><a href="#record-gallery">이미지 아카이브</a>`:`<h2>목차</h2><a href="#indexTitle" class="${state.era==='전체'?'active':''}">처음 위치</a>${ERAS.slice(1).map((e,i)=>`<button type="button" data-toc-era="${escapeHtml(e)}" class="${state.era===e?'active':''}">${escapeHtml(e)}</button>`).join('')}`;$('#toc').querySelector('#tocIndex')?.addEventListener('click',showIndex);$('#toc').querySelectorAll('[data-toc-era]').forEach(b=>b.addEventListener('click',()=>{state.era=b.dataset.tocEra;$('#era').value=state.era;renderIndex();writeStyleUrl('push');const group=$('#group-'+ERAS.indexOf(state.era));(group||$('#indexTitle')).scrollIntoView({behavior:'smooth'})}))}
+const STYLE_QUERY_KEYS=['section','view','era','region','country','trait','form','recordType','q','record'];
+function writeStyleUrl(mode='push',record=''){
+ const url=new URL(location.href);
+ for(const key of STYLE_QUERY_KEYS)url.searchParams.delete(key);
+ url.searchParams.set('section','styles');
+ if(state.view!=='timeline')url.searchParams.set('view',state.view);
+ if(state.era!=='전체')url.searchParams.set('era',state.era);
+ for(const key of ['region','country','trait','form','recordType'])if(state[key])url.searchParams.set(key,state[key]);
+ if(state.query)url.searchParams.set('q',state.query);
+ if(record)url.searchParams.set('record',record);
+ if(url.href!==location.href)history[mode+'State']({},'',url);
+}
+function writeHomeUrl(){
+ const url=new URL(location.href);for(const key of STYLE_QUERY_KEYS)url.searchParams.delete(key);
+ if(url.href!==location.href)history.pushState({},'',url);
+}
+function syncViewButtons(){
+ for(const [view,id] of [['timeline','timelineBtn'],['list','listBtn'],['image','imageBtn']]){
+   const active=state.view===view;$('#'+id).classList.toggle('active',active);$('#'+id).setAttribute('aria-pressed',String(active));
+ }
+}
+function resetFilters(){
+ state.era='전체';state.region='';state.country='';state.trait='';state.form='';state.recordType='';state.query='';state.view='timeline';
+ $('#search').value='';for(const id of ['era','region','country','trait','form','recordType'])$('#'+id).value=id==='era'?'전체':'';
+ syncViewButtons();
+}
+function showExplorer(updateUrl=true){
+ state.screen='explorer';state.scrollY=0;$('#landing').hidden=true;$('#explorer').hidden=false;
+ showIndex(false);if(updateUrl)writeStyleUrl('push');window.scrollTo({top:0,behavior:'auto'});
+}
+function openCountry(country){resetFilters();state.country=country;$('#country').value=country;showExplorer()}
 function openTimelineRecord(id){resetFilters();showExplorer();openDetail(id)}
 function formatStartYear(year){return year<0?`기원전 약 ${Math.abs(year)}년`:`약 ${year}년`}
 function renderCountryPortal(){const counts=new Map();for(const d of DATA)for(const country of d.countries)if(country!=='글로벌')counts.set(country,(counts.get(country)||0)+1);const featuredNames=['한국','중국','일본','인도','이집트','브라질','가나','프랑스','독일','미국'];const featured=featuredNames.filter(name=>counts.has(name)).map(name=>[name,counts.get(name)]);const orbit=[[23,10],[14,29],[11,50],[14,71],[23,90],[77,10],[86,29],[89,50],[86,71],[77,90]];$('#countryOrbit').innerHTML=featured.map(([name,count],i)=>`<button type="button" class="country-option" style="--x:${orbit[i][0]}%;--y:${orbit[i][1]}%" data-portal-country="${escapeHtml(name)}" aria-label="${escapeHtml(name)} 디자인 기록 ${count}개 보기"><b>${escapeHtml(name)}</b><small>${count}개 기록</small></button>`).join('');$('#countryChoices').innerHTML=[...counts.keys()].sort((a,b)=>a.localeCompare(b,'ko')).map(name=>`<option value="${escapeHtml(name)}"></option>`).join('');document.querySelectorAll('[data-portal-country]').forEach(b=>b.addEventListener('click',()=>openCountry(b.dataset.portalCountry)))}
 let portalTimeline=null;
 function renderPortalTimeline(){portalTimeline?.destroy();portalTimeline=ArchiveTimeline.mount($('#portalTimelineRoot'),{items:sorted.map(d=>({...d,date:formatStartYear(d.start),meta:[d.en,d.period,d.region[0]].join(' · '),mediaAttribute:`data-timeline-media="${escapeHtml(d.id)}"`,listMediaAttribute:`data-list-media="${escapeHtml(d.id)}"`})),label:'디자인 스타일 역사 타임라인',view:state.portalView,renderMedia:mediaMarkup,onOpen:d=>openTimelineRecord(d.id),onViewChange:view=>{state.portalView=view}})}
 function setPortalView(view){state.portalView=view;portalTimeline?.setView(view)}
-function showLanding(){clearRecordUrl();state.screen='landing';state.page='index';$('#explorer').hidden=true;$('#landing').hidden=false;window.scrollTo({top:0,behavior:'auto'});$('#enterArchive').focus()}
-function showIndex(){clearRecordUrl();state.page='index';$('#detailPage').hidden=true;$('#indexPage').hidden=false;$('#searchForm').hidden=false;renderToc();window.scrollTo({top:state.scrollY||0,behavior:'auto'})}
+function showLanding(updateUrl=true){
+ if(updateUrl)writeHomeUrl();explorerTimeline?.destroy();explorerTimeline=null;
+ state.screen='landing';state.page='index';$('#explorer').hidden=true;$('#landing').hidden=false;
+ window.scrollTo({top:0,behavior:'auto'});if(updateUrl)$('#landingTitle').focus({preventScroll:true});
+}
+function showIndex(updateUrl=true){
+ state.page='index';$('#detailPage').hidden=true;$('#indexPage').hidden=false;$('#searchForm').hidden=false;
+ syncViewButtons();renderIndex();if(updateUrl)writeStyleUrl('push');
+ window.scrollTo({top:state.scrollY||0,behavior:'auto'});
+}
 function renderGallery(d){const items=(GALLERY_DATA[d.id]||[]).slice(0,10);if(!items.length)return "";const card=(g,i)=>`<a class="gallery-card" href="${escapeHtml(g.page)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(d.title)} 관련 이미지 ${i+1}, 원본 파일과 라이선스 보기"><span class="gallery-image"><img src="${escapeHtml(g.thumb)}" alt="${escapeHtml(d.title)} 관련 이미지: ${escapeHtml(g.title)}" loading="lazy"></span><span class="gallery-caption"><strong>${i+1}. ${escapeHtml(g.title)}</strong><small>${escapeHtml(g.artist||'제작자 정보는 원본 참고')} · ${escapeHtml(g.license||'라이선스 정보는 원본 참고')}</small></span></a>`;return `<section class="detail-gallery" id="record-gallery"><h2>이미지 아카이브 <small>${items.length}개</small></h2><p>스타일을 보여 주는 위키미디어 커먼즈 자료입니다. 각 이미지를 누르면 원본 파일과 저작권 정보를 확인할 수 있습니다.</p><div class="gallery-grid">${items.slice(0,3).map(card).join('')}</div>${items.length>3?`<details style="margin-top:12px"><summary>이미지 더 보기 (${items.length-3}개)</summary><div class="gallery-grid">${items.slice(3).map((g,i)=>card(g,i+3)).join('')}</div></details>`:''}</section>`}
 function bindGalleryFallback(){document.querySelectorAll("#record-gallery img").forEach(img=>{const show=()=>{if(img.dataset.failed)return;img.dataset.failed="true";img.hidden=true;const label=document.createElement("span");label.className="gallery-fallback";label.textContent="이미지를 불러올 수 없습니다 · 원본 파일 보기";img.parentElement.append(label)};img.addEventListener("error",show,{once:true});if(img.complete&&!img.naturalWidth)show()})}
 const relatedArt = {
@@ -3537,30 +3615,64 @@ const relatedArt = {
   'early-gui-web':[['모바일 터치 인터페이스','?record=mobile-touch-interface','조작 방식 변화 · 포인터에서 직접 터치로']],
   'mobile-touch-interface':[['디지털 디자인 시스템','?record=design-systems','디자인의 확장 · 한 화면의 조작 규칙을 여러 서비스에 적용']]
 };
-function clearRecordUrl(){
-  const url=new URL(location.href);
-  if(url.searchParams.has('record')){url.searchParams.delete('record');history.replaceState({},'',url);}
+function applyStyleRoute(params){
+ state.view=['timeline','list','image'].includes(params.get('view'))?params.get('view'):'timeline';
+ state.era=ERAS.includes(params.get('era'))?params.get('era'):'전체';
+ for(const key of ['region','country','trait','form','recordType'])state[key]=params.get(key)||'';
+ state.query=params.get('q')||'';$('#search').value=state.query;
+ for(const key of ['era','region','country','trait','form','recordType']){
+   $('#'+key).value=state[key];
+   if($('#'+key).value!==state[key]){state[key]=key==='era'?'전체':'';$('#'+key).value=state[key];}
+ }
+ syncViewButtons();
 }
-function syncRecordLocation(){
-  const id=new URL(location.href).searchParams.get('record');
-  if(DATA.some(d=>d.id===id)){
-    if(state.screen==='landing'){$('#landing').hidden=true;$('#explorer').hidden=false;state.screen='explorer';}
-    openDetail(id,false);
-  } else if (state.screen==='explorer' && state.page==='detail') showIndex();
+function routeFromLocation(){
+ const params=new URL(location.href).searchParams;
+ const record=params.get('record');
+ if((record&&DATA.some(d=>d.id===record))||params.get('section')==='styles'||STYLE_QUERY_KEYS.some(key=>!['section','record'].includes(key)&&params.has(key))){
+   applyStyleRoute(params);showExplorer(false);
+   if(record&&DATA.some(d=>d.id===record))openDetail(record,false);
+   return;
+ }
+ showLanding(false);
+ if(params.get('section')==='industries')$('#industryTitle').scrollIntoView({behavior:'auto'});
 }
 function openDetail(id,updateUrl=true){const d=DATA.find(x=>x.id===id);if(!d)return;
- if(updateUrl){const url=new URL(location.href);if(url.searchParams.get('record')!==id){url.searchParams.set('record',id);history.pushState({},'',url);}}
- state.scrollY=window.scrollY;state.page='detail';const image=artImage(d);const galleryHtml=renderGallery(d);$('#indexPage').hidden=true;$('#searchForm').hidden=true;$('#detailPage').hidden=false;$('#detailPage').innerHTML=`<button type="button" class="detail-back" id="detailBack">← 전체 목록으로</button><h1 class="page-heading" id="detailTitle" tabindex="-1">${escapeHtml(d.title)}</h1><div class="page-tabs"><span class="active">읽기</span><span>${escapeHtml(d.en)}</span></div><p class="detail-sub">${escapeHtml(d.period)} · ${escapeHtml(d.type)} · ${escapeHtml(d.era)} · ${escapeHtml(d.region.join(' / '))}</p><div class="detail-grid"><article class="detail-text"><p id="record-overview"><b>${escapeHtml(d.title)}</b> — ${escapeHtml(d.summary)}</p>${ArchiveMedia.figure(image)}<h2 id="record-features">무엇이 달랐나요?</h2><p>${escapeHtml(d.detail)}</p><h3 class="record-focus-title">작품에서 볼 점</h3><p class="record-focus">${escapeHtml(d.look)}</p><ul aria-label="핵심 특징">${d.traits.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul><h2 id="record-examples">대표 작품과 적용 분야</h2><p>${escapeHtml(d.example)}</p><p>관련 분야: ${escapeHtml(d.forms.join(' · '))}</p><div id="art-study-record"></div><h2 id="record-sources">출처·이미지</h2><ol class="source-list"><li><a href="${escapeHtml(d.source)}" target="_blank" rel="noopener noreferrer">박물관·기관 등의 참고 자료 원문</a></li></ol></article><aside class="detail-infobox"><h2>${escapeHtml(d.title)}</h2><dl><div><dt>시기</dt><dd>${escapeHtml(d.period)}</dd></div><div><dt>중심 지역</dt><dd>${escapeHtml(d.region.join(' · '))}</dd></div><div><dt>국가 검색어</dt><dd>${escapeHtml(d.countries.join(' · '))}<br><small>(오늘날 지리 기준)</small></dd></div><div><dt>특징</dt><dd>${escapeHtml(d.traits.join(' · '))}</dd></div><div><dt>분야</dt><dd>${escapeHtml(d.forms.join(' · '))}</dd></div></dl></aside></div>${galleryHtml}`;bindGalleryFallback();
+ if(updateUrl)writeStyleUrl('push',id);
+ state.scrollY=window.scrollY;state.page='detail';const image=artImage(d);const galleryHtml=renderGallery(d);$('#indexPage').hidden=true;$('#searchForm').hidden=true;$('#detailPage').hidden=false;$('#detailPage').innerHTML=`<nav class="archive-crumb" aria-label="현재 위치"><a href="index.html">홈</a><span>›</span><a href="?section=styles">미술·디자인 기록</a><span>›</span><strong>${escapeHtml(d.title)}</strong></nav><button type="button" class="detail-back" id="detailBack">← 미술·디자인 목록으로</button><h1 class="page-heading" id="detailTitle" tabindex="-1">${escapeHtml(d.title)}</h1><div class="page-tabs"><span class="active">읽기</span><span>${escapeHtml(d.en)}</span></div><p class="detail-sub">${escapeHtml(d.period)} · ${escapeHtml(d.type)} · ${escapeHtml(d.era)} · ${escapeHtml(d.region.join(' / '))}</p><div class="detail-grid"><article class="detail-text"><p id="record-overview"><b>${escapeHtml(d.title)}</b> — ${escapeHtml(d.summary)}</p>${ArchiveMedia.figure(image)}<h2 id="record-features">무엇이 달랐나요?</h2><p>${escapeHtml(d.detail)}</p><h3 class="record-focus-title">작품에서 볼 점</h3><p class="record-focus">${escapeHtml(d.look)}</p><ul aria-label="핵심 특징">${d.traits.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul><h2 id="record-examples">대표 작품과 적용 분야</h2><p>${escapeHtml(d.example)}</p><p>관련 분야: ${escapeHtml(d.forms.join(' · '))}</p><div id="art-study-record"></div><h2 id="record-sources">출처·이미지</h2><ol class="source-list"><li><a href="${escapeHtml(d.source)}" target="_blank" rel="noopener noreferrer">박물관·기관 등의 참고 자료 원문</a></li></ol></article><aside class="detail-infobox"><h2>${escapeHtml(d.title)}</h2><dl><div><dt>시기</dt><dd>${escapeHtml(d.period)}</dd></div><div><dt>중심 지역</dt><dd>${escapeHtml(d.region.join(' · '))}</dd></div><div><dt>국가 검색어</dt><dd>${escapeHtml(d.countries.join(' · '))}<br><small>(오늘날 지리 기준)</small></dd></div><div><dt>특징</dt><dd>${escapeHtml(d.traits.join(' · '))}</dd></div><div><dt>분야</dt><dd>${escapeHtml(d.forms.join(' · '))}</dd></div></dl></aside></div>${galleryHtml}`;bindGalleryFallback();
  const mapped = relatedArt[id] || [];
  const neighbor = sorted.filter(x=>x.id!==d.id && x.type===d.type).sort((a,b)=>Math.abs(a.start-d.start)-Math.abs(b.start-d.start))[0];
  const related = mapped.length ? mapped.map(([title,url,reason])=>({title,url,reason})) : (neighbor ? [{title:neighbor.title,url:'?record='+neighbor.id,reason:'같은 분야에서 비슷한 시기에 등장한 기록'}] : []);
  ArchiveStudy.mountRecord($('#art-study-record'),{id:'style:'+id,title:d.title,url:'?record='+id,type:d.type,related});
  $('#detailBack').addEventListener('click',showIndex);renderToc();window.scrollTo({top:0,behavior:'auto'});$('#detailTitle').focus({preventScroll:true})}
-function setView(view){state.view=view;for(const [v,id] of [['timeline','timelineBtn'],['image','imageBtn']]){const on=view===v;$('#'+id).classList.toggle('active',on);$('#'+id).setAttribute('aria-pressed',on)}renderIndex()}
+function setView(view,updateUrl=true){
+ state.view=view;syncViewButtons();renderIndex();
+ if(updateUrl&&state.screen==='explorer'&&state.page==='index')writeStyleUrl('push');
+}
 function init(){
  for(const type of unique('type'))$('#recordType').insertAdjacentHTML('beforeend',`<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`);
- addEventListener('popstate',syncRecordLocation);
- for(const e of ERAS.slice(1))$('#era').insertAdjacentHTML('beforeend',`<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`);for(const [field,id] of [['region','region'],['countries','country'],['traits','trait'],['forms','form']])for(const value of unique(field))$('#'+id).insertAdjacentHTML('beforeend',`<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`);$('#recordTotal').textContent=DATA.length;renderCountryPortal();renderPortalTimeline();$('#enterArchive').addEventListener('click',()=>{resetFilters();showExplorer()});$('#landingCountryForm').addEventListener('submit',e=>{e.preventDefault();const term=$('#landingCountryInput').value.trim();if(!term){$('#countryHint').textContent='국가명을 입력하거나 주변의 국가를 선택하세요.';return}const country=unique('countries').find(c=>c.toLocaleLowerCase()===term.toLocaleLowerCase());if(country&&country!=='글로벌'){openCountry(country)}else{resetFilters();state.query=term;$('#search').value=term;showExplorer();renderIndex()}});$('#homeBtn').addEventListener('click',showLanding);$('#homeLink').addEventListener('click',e=>{e.preventDefault();showLanding()});$('#searchForm').addEventListener('submit',e=>{e.preventDefault();state.query=$('#search').value;renderIndex();$('#indexTitle').scrollIntoView({behavior:'smooth'})});$('#search').addEventListener('input',e=>{state.query=e.target.value;renderIndex()});for(const id of ['era','region','country','trait','form','recordType'])$('#'+id).addEventListener('change',e=>{state[id]=e.target.value;renderIndex()});$('#timelineBtn').addEventListener('click',()=>setView('timeline'));$('#imageBtn').addEventListener('click',()=>setView('image'));renderIndex();syncRecordLocation();
+ for(const e of ERAS.slice(1))$('#era').insertAdjacentHTML('beforeend',`<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`);
+ for(const [field,id] of [['region','region'],['countries','country'],['traits','trait'],['forms','form']])
+   for(const value of unique(field))$('#'+id).insertAdjacentHTML('beforeend',`<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`);
+ $('#recordTotal').textContent=DATA.length;
+ renderCountryPortal();renderPortalTimeline();
+ $('#enterArchive').addEventListener('click',()=>{resetFilters();showExplorer()});
+ $('#landingCountryForm').addEventListener('submit',event=>{
+   event.preventDefault();const term=$('#landingCountryInput').value.trim();
+   if(!term){$('#countryHint').textContent='국가명을 입력하거나 주변의 국가를 선택하세요.';return}
+   const country=unique('countries').find(value=>value.toLocaleLowerCase()===term.toLocaleLowerCase());
+   if(country&&country!=='글로벌')openCountry(country);
+   else{resetFilters();state.query=term;$('#search').value=term;showExplorer()}
+ });
+ $('#homeBtn').addEventListener('click',()=>showLanding());
+ $('#homeLink').addEventListener('click',event=>{event.preventDefault();showLanding()});
+ $('#searchForm').addEventListener('submit',event=>{
+   event.preventDefault();state.query=$('#search').value.trim();renderIndex();writeStyleUrl('push');$('#indexTitle').scrollIntoView({behavior:'smooth'});
+ });
+ $('#search').addEventListener('input',event=>{state.query=event.target.value;renderIndex();writeStyleUrl('replace')});
+ for(const id of ['era','region','country','trait','form','recordType'])$('#'+id).addEventListener('change',event=>{state[id]=event.target.value;renderIndex();writeStyleUrl('push')});
+ for(const [view,id] of [['timeline','timelineBtn'],['list','listBtn'],['image','imageBtn']])$('#'+id).addEventListener('click',()=>setView(view));
+ addEventListener('popstate',routeFromLocation);routeFromLocation();
  const earth=ArchiveMedia.entry('earth');
  $('#earthMedia').innerHTML=ArchiveMedia.thumb(earth,{label:false});
  $('#earthCredit').innerHTML=ArchiveMedia.credit(earth);

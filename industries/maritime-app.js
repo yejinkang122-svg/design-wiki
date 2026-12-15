@@ -18,7 +18,7 @@
   const byId = new Map(allRecords.map(item => [item.id,item]));
   function media(record) { return ArchiveMedia.thumb(ArchiveMedia.entry(record.id)); }
   function breadcrumb(parts) {
-    return `<div class="breadcrumb"><button type="button" data-nav="overview">By Industry</button>${parts.map(part => `<span>›</span>${part}`).join('')}</div>`;
+    return `<nav class="breadcrumb" aria-label="현재 위치"><a href="../index.html">홈</a><span>›</span><a href="../index.html?section=industries">산업의 역사와 디자인</a>${parts.map(part => `<span>›</span>${part}`).join('')}</nav>`;
   }
   function tabs(active) {
     return `<div class="page-tabs" role="group" aria-label="해양 산업 분야"><button type="button" data-nav="overview" class="${active==='overview'?'active':''}" aria-pressed="${active==='overview'}">개요</button>${['history','design','brands'].map(category => `<button type="button" data-nav="${category}" class="${active===category?'active':''}" aria-pressed="${active===category}">${labels[category]}</button>`).join('')}<button type="button" data-nav="sources" class="${active==='sources'?'active':''}" aria-pressed="${active==='sources'}">Sources</button></div>`;
@@ -48,7 +48,7 @@
   function showOverview(preserveView=false) {
     if (!preserveView) state.view='timeline';
     state.record=null;
-    $('#overviewPage').innerHTML=`${breadcrumb(['Maritime'])}<h1 class="page-heading">해양 산업의 역사와 디자인</h1>${tabs('overview')}<p class="lead">사람과 짐이 바다를 건너는 방식은 어떻게 바뀌었을까요? 배와 항구의 역사, 그 변화를 보여주는 디자인을 함께 읽어요.</p><div class="hero-panel"><span class="hero-eyebrow">By Industry / Maritime</span><p>항해 지도부터 컨테이너 부두를 관리하는 화면까지 살펴보세요. 역사·디자인·브랜드 중 궁금한 곳에서 시작해도 좋아요.</p><div class="hero-stats"><span><strong>${DATA.history.length}</strong>역사 장</span><span><strong>8</strong>디자인 시대</span><span><strong>13</strong>브랜드 사례</span></div></div><h2 class="section-heading">산업 아카이브</h2><div class="category-grid">${['history','design','brands'].map(category => `<button type="button" class="category-card" data-nav="${category}"><b>${labels[category]}</b><small>${DATA[category].length}개 기록</small><span>${esc(descriptions[category])}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('')}</div><h2 class="section-heading">History timeline</h2><p class="section-note">좌우로 밀어 다른 연도로 이동하세요. 글을 차례로 읽고 싶으면 목록 보기로 바꿀 수 있어요.</p><div id="overviewTimeline"></div><div class="notice">더 알아보고 싶은 내용은 각 기록 아래의 원문과 출처에서 확인할 수 있어요.</div>`;
+    $('#overviewPage').innerHTML=`${breadcrumb(['Maritime'])}<h1 class="page-heading">해양 산업의 역사와 디자인</h1>${tabs('overview')}<p class="lead">사람과 짐이 바다를 건너는 방식은 어떻게 바뀌었을까요? 배와 항구의 역사, 그 변화를 보여주는 디자인을 함께 읽어요.</p><div class="hero-panel"><span class="hero-eyebrow">By Industry / Maritime</span><p>항해 지도부터 컨테이너 부두를 관리하는 화면까지 살펴보세요. 역사·디자인·브랜드 중 궁금한 곳에서 시작해도 좋아요.</p><div class="hero-stats"><span><strong>${DATA.history.length}</strong>역사 장</span><span><strong>8</strong>디자인 시대</span><span><strong>13</strong>브랜드 사례</span></div></div><h2 class="section-heading">산업 아카이브</h2><div class="category-grid">${['history','design','brands'].map(category => `<button type="button" class="category-card" data-nav="${category}"><b>${labels[category]}</b><small>${DATA[category].length}개 기록</small><span>${esc(descriptions[category])}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('')}</div><h2 class="section-heading">비교 읽기</h2><a class="case-link" href="liners-to-clippers.html"><b>배처럼 팔린 비행기</b><span>Cunard의 안내책자와 Pan Am의 포스터를 나란히 읽어요.</span></a><h2 class="section-heading">역사 미리보기</h2><p class="section-note">좌우로 밀어 다른 연도로 이동하세요. 글을 차례로 읽고 싶으면 목록 보기로 바꿀 수 있어요.</p><div id="overviewTimeline"></div><div class="notice">더 알아보고 싶은 내용은 각 기록 아래의 원문과 출처에서 확인할 수 있어요.</div>`;
     showPage('overview');
     mountTimeline('#overviewTimeline',DATA.history,'해양 산업 역사');
   }
@@ -71,16 +71,19 @@
     vis05:[['아르데코','../index.html?record=art-deco','같은 양식 · 기하학적 시각 언어의 출처']],
     ch15:[['컨테이너 혁명과 현대 물류의 탄생','?record=ch11','기술과 장소 · 표준화가 항만에 바꿔놓은 일'],['PSA International','?record=brand08','운영 비교 · 부산과 싱가포르의 항만 사례']]
   };
-  function changeRecordUrl(id, push=false) {
+  function setRoute(page, value='', push=true) {
     const url=new URL(location.href);
-    if (id===url.searchParams.get('record') || (!id && !url.searchParams.has('record'))) return;
-    if (id) url.searchParams.set('record',id);else url.searchParams.delete('record');
+    for(const key of ['record','collection','q'])url.searchParams.delete(key);
+    if(page==='record')url.searchParams.set('record',value);
+    else if(page==='collection'||page==='sources')url.searchParams.set('collection',page==='sources'?'sources':value);
+    else if(page==='search')url.searchParams.set('q',value);
+    if(url.href===location.href)return;
     history[push?'pushState':'replaceState']({},'',url);
   }
   function showRecord(id, updateUrl=true) {
     const item=byId.get(id);if (!item) return;
-    if(updateUrl) changeRecordUrl(id,true);
-    state.returnPage=state.page==='overview'?'overview':state.page==='search'?'search':'collection';
+    if(updateUrl) setRoute('record',id);
+    state.returnPage=!updateUrl?'collection':state.page==='overview'?'overview':state.page==='search'?'search':'collection';
     state.returnScroll=window.scrollY;
     state.category=item.category;state.record=id;
     timeline?.destroy();timeline=null;
@@ -103,8 +106,8 @@
     showPage('search');
   }
   function backToPrevious() {
-    changeRecordUrl(null);
     const page=state.returnPage,category=state.category,scroll=state.returnScroll;
+    setRoute(page,page==='collection'?category:page==='search'?$('#searchInput').value:'');
     if(page==='overview')showOverview(true);else if(page==='search')showSearch($('#searchInput').value);else showCollection(category,true);
     window.scrollTo({top:scroll,behavior:'auto'});
   }
@@ -112,15 +115,18 @@
     const record=event.target.closest('[data-open-record]');if(record){showRecord(record.dataset.openRecord);return;}
     if(event.target.closest('[data-back]')){backToPrevious();return;}
     const nav=event.target.closest('[data-nav]');if(!nav)return;
-    const target=nav.dataset.nav;changeRecordUrl(null);
+    const target=nav.dataset.nav;
+    setRoute(target==='sources'?'sources':target==='overview'?'overview':'collection',target);
     if(target==='overview')showOverview();else if(target==='sources')showSources();else if(DATA[target])showCollection(target);
   });
-  $('#searchForm').addEventListener('submit',event => {event.preventDefault();const query=$('#searchInput').value.trim();if(query){changeRecordUrl(null);showSearch(query);}});
-  showOverview();
+  $('#searchForm').addEventListener('submit',event => {event.preventDefault();const query=$('#searchInput').value.trim();if(query){setRoute('search',query);showSearch(query);}});
   function syncLocation() {
-    const id=new URL(location.href).searchParams.get('record');
-    if(byId.has(id)) showRecord(id,false);
-    else if(state.page==='record') showOverview(true);
+    const params=new URL(location.href).searchParams,id=params.get('record'),collection=params.get('collection'),query=params.get('q');
+    if(byId.has(id))showRecord(id,false);
+    else if(query!==null){$('#searchInput').value=query;showSearch(query)}
+    else if(collection==='sources')showSources();
+    else if(DATA[collection])showCollection(collection,true);
+    else showOverview(true);
   }
   addEventListener('popstate',syncLocation);
   syncLocation();
