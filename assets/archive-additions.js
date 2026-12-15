@@ -515,13 +515,56 @@ window.ARCHIVE_ADDITIONS = [
       {"title": "예일대 미술관 · 초기 듀오톤과 1905년 사례", "url": "https://printedpicture.artgallery.yale.edu/the-book/photography-in-ink-relief-and-intaglio-printing"},
       {"title": "예일대 미술관 · 오프셋 듀오톤과 인쇄 지면", "url": "https://printedpicture.artgallery.yale.edu/the-book/photography-in-ink-planographic-printing"},
       {"title": "게티 보존연구소 · 망점과 두 잉크의 중첩", "url": "https://www.getty.edu/conservation/publications_resources/pdf_publications/pdf/atlas_halftone.pdf#page=14"},
-      {"title": "Adobe · 듀오톤의 별색 분판과 인쇄", "url": "https://helpx.adobe.com/photoshop/desktop/adjust-color/color-effects-techniques/duotones-in-photoshop.html"}
+      {"title": "Adobe · 듀오톤의 별색 분판과 인쇄", "url": "https://helpx.adobe.com/photoshop/desktop/adjust-color/color-effects-techniques/duotones-in-photoshop.html"},
+      {"title": "COLLINS · Spotify 브랜드 시스템과 사례 이미지", "url": "https://wearecollins.com/case-studies/spotify/"},
+      {"title": "Matt Cauley Design · Spotify Premium 사진 시스템", "url": "https://www.mattcauleydesign.com/work/spotify-premium-evergreen"},
+      {"title": "Column Five · Telluride Arts 연차보고서", "url": "https://www.columnfivemedia.com/case-studies/driving-donations-with-an-eye-catching-annual-impact-report/"}
     ],
     "sections": [
       {"title": "왜 두 번째 색을 더했을까?", "body": "텍스트가 많은 책자나 안내물은 검정 1도로 읽기 쉽게 찍을 수 있어요. 여기에 별색 한 가지를 보태면 제목, 구획, 표나 삽화에 강조를 줄 수 있습니다. 2도는 잉크 두 가지로 만든 인쇄 지면 전체를 뜻해요. 1도보다 추가 비용이 들고, 실제 비용은 부수·용지·인쇄 방식에 따라 달라집니다."},
       {"title": "한 사진을 두 판으로: 듀오톤", "body": "사진을 각각 밝은 영역과 어두운 영역에 맞춘 두 망점판으로 나눠 찍어요. 검정과 회색, 검정과 별색, 또는 서로 다른 두 색을 겹칠 수 있습니다. 연한 잉크가 중간톤을 메우고 진한 잉크가 깊은 그림자를 잡아, 단색 사진보다 넓고 부드러운 명암을 냅니다. 제목에만 별색을 얹은 2도 지면은 엄밀히 말해 사진 듀오톤이 아니에요."},
       {"title": "20세기 초의 사진 인쇄", "body": "예일대 미술관은 듀오톤이 20세기 초에 나타나 1930년대에 널리 쓰였다고 설명합니다. 약 1905년 코번의 〈The Spider's Web〉 교정쇄는 검정과 연녹색의 두 망점 인쇄를 보여 줘요. 정교한 사진 재현이 중요했던 미술 서적에서는 단색 망점보다 비싸더라도 듀오톤을 택했고, 당시의 포토그라비어보다는 저렴한 선택지였어요."},
       {"title": "오프셋 인쇄에서 디지털 화면까지", "body": "오프셋 인쇄는 두 잉크층을 정확히 맞춰 겹치기 쉽게 하면서 책과 잡지의 사진 재현에 듀오톤을 이어 갔어요. 오늘날에는 사진 편집 소프트웨어에서 두 잉크의 색과 농도 곡선을 설계할 수 있어요. 화면에서 두 색으로 보이게 만든 이미지는 실제 출력 파일이 두 별색판으로 분판되었는지에 따라 인쇄 듀오톤과 구별해야 합니다."}
+    ],
+    "modernCases": [
+      {
+        "title": "Spotify · 2015 브랜드 이미지",
+        "period": "2015년",
+        "summary": "COLLINS는 서로 다른 아티스트 사진에 두 색을 입혀 Spotify의 한 시각 언어로 묶었어요. 사진 위에 강한 색과 기하 형태를 더해 앱·광고·행사에서 알아볼 수 있는 이미지를 만들었습니다.",
+        "note": "디지털 이미지의 듀오톤 표현입니다. 화면의 두 색이 실제 인쇄에서 별색 두 판으로 출력됐다는 뜻은 아닙니다.",
+        "source": "https://wearecollins.com/case-studies/spotify/",
+        "credit": "Spotify / COLLINS · 권리자 제공 이미지",
+        "images": [
+          {"title": "아티스트 초상과 강한 대비색", "alt": "붉은색과 파란색으로 처리한 아티스트 초상 위에 연두색 글자를 얹은 Spotify 캠페인", "image": "https://cdn.sanity.io/images/fmzd4n68/production/a8720136c310003d2239be1269aa68458219c2a5-1920x2400.png?auto=format&crop=center&fit=crop&h=900&w=720"},
+          {"title": "Rakim 홍보 배너", "alt": "자주색과 붉은색 사진 위에 검은 원형 그래픽과 Spotify 로고를 배치한 Rakim 홍보 배너", "image": "https://cdn.sanity.io/images/fmzd4n68/production/6993ac2119c634ad2b3647190da5e197e3d18ec8-2400x1920.png?auto=format&h=1000&w=1250"}
+        ]
+      },
+      {
+        "title": "Spotify Premium · 사진 시스템",
+        "period": "2020년대",
+        "summary": "사진 디렉터 Matt Cauley가 소개한 Premium Evergreen Catalogue는 자주색·청록색·파란색 등 제한된 색조를 여러 시장의 홍보 사진에 반복 적용했어요.",
+        "note": "두 색 젤 조명을 활용한 사진입니다. 인쇄용 두 판으로 분판한 듀오톤과는 제작 방식이 다릅니다.",
+        "source": "https://www.mattcauleydesign.com/work/spotify-premium-evergreen",
+        "credit": "Spotify Premium / Matt Cauley Design · 권리자 제공 이미지",
+        "images": [
+          {"title": "Lavender · 자주색과 녹색 조명", "alt": "자주색 배경과 녹색 조명 아래 춤추는 두 사람의 Spotify Premium 사진", "image": "https://images.squarespace-cdn.com/content/v1/5ff4d3f4bc23517c014e54e9/1611460509600-6R39SPANZ08EFI7E17PI/01-lavendar-01.jpg?format=1000w"},
+          {"title": "Aquamarine · 청록색과 주황색 조명", "alt": "청록색 배경과 따뜻한 조명 아래 인물을 찍은 Spotify Premium 사진", "image": "https://images.squarespace-cdn.com/content/v1/5ff4d3f4bc23517c014e54e9/1611500762112-WQM1A1CPJOL2DCOUZOTI/02-aquamarine-01.jpg?format=1000w"},
+          {"title": "Azure · 파란색과 분홍색 조명", "alt": "파란색 배경과 분홍색 조명 아래 움직이는 인물을 찍은 Spotify Premium 사진", "image": "https://images.squarespace-cdn.com/content/v1/5ff4d3f4bc23517c014e54e9/1611522881230-ANN7G5H0FI9BN3XS1WAQ/04-azure-01.jpg?format=1000w"}
+        ]
+      },
+      {
+        "title": "Telluride Arts · 연차보고서",
+        "period": "2020년대",
+        "summary": "Column Five는 흑백 사진과 기록 이미지에 선명한 분홍색을 더해 후원자에게 보내는 인쇄 연차보고서를 만들었어요. 제한된 색이 긴 본문과 수치를 구분하면서 지면 전체의 인상을 유지합니다.",
+        "note": "검정·분홍의 2색 편집 사례입니다. 사진 일부는 분홍 망점으로 재현했지만 전체 지면을 엄밀한 사진 듀오톤으로 묶지는 않습니다.",
+        "source": "https://www.columnfivemedia.com/case-studies/driving-donations-with-an-eye-catching-annual-impact-report/",
+        "credit": "Telluride Arts / Column Five · 권리자 제공 이미지",
+        "images": [
+          {"title": "표지 · 흑백 풍경 위의 분홍색", "alt": "흑백 도시 풍경 위에 분홍색 타이포그래피와 인장을 얹은 Telluride Arts 보고서 표지", "image": "https://www.columnfivemedia.com/wp-content/uploads/2023/11/wrapper%402x.png"},
+          {"title": "본문 펼침면 · 사진과 통계의 위계", "alt": "흑백 사진과 분홍색 강조 글자 및 원형 통계를 함께 배치한 연차보고서 펼침면", "image": "https://www.columnfivemedia.com/wp-content/uploads/2023/10/TellurideArts_Image5.png"},
+          {"title": "인쇄 망점 · 분홍색 인물 사진", "alt": "보고서의 분홍색 망점 인물 사진과 검은 본문 글자를 확대해 보여주는 사진", "image": "https://www.columnfivemedia.com/wp-content/uploads/2023/10/media-image-or-video%402x-1.png"}
+        ]
+      }
     ],
     "type": "디자인과 매체",
     "wiki": "Duotone",
